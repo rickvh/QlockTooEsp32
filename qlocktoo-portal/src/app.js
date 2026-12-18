@@ -130,7 +130,14 @@ for (const button of document.querySelectorAll("nav button")) {
   });
 }
 
-for (const button of document.querySelectorAll(".choices button")) {
+for (const button of document.querySelectorAll("[data-simulate]")) {
+  button.addEventListener("click", async () => {
+    await setMode("clock");
+    api("transition", "POST", { effect: button.dataset.simulate }).catch(console.error);
+  });
+}
+
+for (const button of document.querySelectorAll(".choices button:not([data-simulate])")) {
   button.addEventListener("click", () => {
     for (const other of document.querySelectorAll(".choices button")) other.classList.toggle("active", other === button);
     if (button.dataset.image) showImage(button.dataset.image);

@@ -1,4 +1,5 @@
 #include "transitions/effects.h"
+#include <string.h>
 #include <vector>
 #include "configservice.h"
 #include "transitions/fade.h"
@@ -8,23 +9,40 @@ using namespace qlocktoo;
 
 namespace {
     struct Effect {
-        bool enabled;
+        const char *id;
+        bool (*enabled)();
         std::unique_ptr<Transition> (*create)(Image &, Image &);
     };
+
+    const Effect effects[] = {
+        {"fade",
+         [] { return ConfigService::EFFECTS.fadeEnabled; },
+         [](Image &f, Image &t) -> std::unique_ptr<Transition> { return std::unique_ptr<Transition>(new Fade(f, t, ConfigService::EFFECTS.fadeDurationSeconds)); }},
+        {"snake",
+         [] { return ConfigService::EFFECTS.snakeEnabled; },
+         [](Image &f, Image &t) -> std::unique_ptr<Transition> { return std::unique_ptr<Transition>(new Snake(f, t, ConfigService::EFFECTS.snakeSpeed)); }},
+    };
+    const int effectCount = sizeof(effects) / sizeof(effects[0]);
 
     int lastEffect = -1;
 }
 
-std::unique_ptr<Transition> qlocktoo::createRandomTransition(Image &from, Image &to) {
-    const EffectsConfig &config = ConfigService::EFFECTS;
-    const Effect effects[] = {
-        {config.fadeEnabled, [](Image &f, Image &t) -> std::unique_ptr<Transition> { return std::unique_ptr<Transition>(new Fade(f, t, ConfigService::EFFECTS.fadeDurationSeconds)); }},
-        {config.snakeEnabled, [](Image &f, Image &t) -> std::unique_ptr<Transition> { return std::unique_ptr<Transition>(new Snake(f, t, ConfigService::EFFECTS.snakeSpeed)); }},
-    };
+int qlocktoo::effectIndex(const char *id) {
+    for (int i = 0; i < effectCount; i++) {
+        if (strcmp(effects[i].id, id) == 0) return i;
+    }
+    return -1;
+}
 
+std::unique_ptr<Transition> qlocktoo::createTransition(int index, Image &from, Image &to) {
+    if (index < 0 || index >= effectCount) return nullptr;
+    return effects[index].create(from, to);
+}
+
+std::unique_ptr<Transition> qlocktoo::createRandomTransition(Image &from, Image &to) {
     std::vector<int> candidates;
-    for (int i = 0; i < (int)(sizeof(effects) / sizeof(effects[0])); i++) {
-        if (effects[i].enabled) candidates.push_back(i);
+    for (int i = 0; i < effectCount; i++) {
+        if (effects[i].enabled()) candidates.push_back(i);
     }
     if (candidates.size() > 1) {
         for (size_t i = 0; i < candidates.size(); i++) {

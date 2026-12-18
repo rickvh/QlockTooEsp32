@@ -45,6 +45,7 @@ class Clock : public App {
     void setColor(Image &image, const std::vector<Coordinate> &coordinates, HsbColor color);
     std::unique_ptr<Transition> transition;
     Image getImageFromTime(const tm &time);
+    static volatile int requestedSimulation;
 
    protected:
     void setup() override;
@@ -53,5 +54,7 @@ class Clock : public App {
    public:
     Clock() : App() {};
     std::string name() override;
+    // Runs the effect once, from the time 5 minutes ago to now, the next time the clock app loops.
+    static void simulateTransition(int effectIndex) { requestedSimulation = effectIndex; }
 };
 }

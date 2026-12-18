@@ -10,6 +10,8 @@
 
 using namespace qlocktoo;
 
+volatile int Clock::requestedSimulation = -1;
+
 std::string Clock::name() {
     return "Clock";
 }
@@ -38,6 +40,19 @@ void Clock::loop() {
         Display::drawImage(currentTimeImage);
         Display::show();
         clockInitialised = true;
+    }
+
+    if (requestedSimulation >= 0) {
+        struct tm fiveMinutesAgo = currentTime;
+        fiveMinutesAgo.tm_min -= 5;
+        mktime(&fiveMinutesAgo);
+        auto from = getImageFromTime(fiveMinutesAgo);
+        auto to = getImageFromTime(currentTime);
+        Display::drawImage(from);
+        Display::show();
+        transition = createTransition(requestedSimulation, from, to);
+        requestedSimulation = -1;
+        return;
     }
 
     // if time has advanced 5 minutes

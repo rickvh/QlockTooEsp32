@@ -11,6 +11,7 @@
 #include "ArduinoJson.h"
 #include "AsyncJson.h"
 #include "apps/clock.h"
+#include "transitions/effects.h"
 #include "configservice.h"
 #include "buildinfo.h"
 
@@ -140,6 +141,21 @@ void Webinterface::begin() {
             request->send(200, "application/json", "{ \"status\": \"success\" }");
         }
         request->send(400, "application/json", "{ \"status\": \"specify 'image'\" }");
+    });
+
+    server.on("/api/transition", HTTP_POST, [](AsyncWebServerRequest *request) {}, nullptr, [&](AsyncWebServerRequest *request, uint8_t *data, size_t len, size_t index, size_t total) {
+        StaticJsonDocument<64> jsonDoc;
+        if (DeserializationError::Ok != deserializeJson(jsonDoc, data, len)) {
+            request->send(400, "application/json", "{ \"status\": \"invalid json\" }");
+            return;
+        }
+        int effect = effectIndex(jsonDoc["effect"] | "");
+        if (effect < 0) {
+            request->send(400, "application/json", "{ \"status\": \"unknown effect\" }");
+            return;
+        }
+        Clock::simulateTransition(effect);
+        request->send(200, "application/json", "{ \"status\": \"success\" }");
     });
 
     server.on("/api/mode", HTTP_POST, [](AsyncWebServerRequest *request) {}, nullptr, [&](AsyncWebServerRequest *request, uint8_t *data, size_t len, size_t index, size_t total) {
