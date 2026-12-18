@@ -10,8 +10,8 @@ void Fade::update() {
     ESP_LOGD(LOG_TAG, "show frame %u", frame);
 
     bool differenceBetweenCurrentAndTarget = false;
-    for (uint8_t y = 0; y < Display::HEIGHT; y++) {
-        for (uint8_t x = 0; x < Display::WIDTH; x++) {
+    for (uint8_t y = 1; y <= Display::HEIGHT; y++) {
+        for (uint8_t x = 1; x <= Display::WIDTH; x++) {
             auto currentColor = HsbColor(current.getColor({x, y}));
 
             auto targetColor = HsbColor(to.getColor({x, y}));
@@ -52,8 +52,8 @@ float Fade::getFadedValue(float currentValue, float targetValue) {
 }
 
 void Fade::showCurrentFrame() {
-    for (uint8_t y = 0; y < Display::HEIGHT; y++) {
-        for (uint8_t x = 0; x < Display::WIDTH; x++) {
+    for (uint8_t y = 1; y <= Display::HEIGHT; y++) {
+        for (uint8_t x = 1; x <= Display::WIDTH; x++) {
             auto color = current.getColor({x, y});
             Display::drawPixel(x, y, color);
         }

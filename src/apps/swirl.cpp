@@ -25,13 +25,13 @@ void Swirl::loop() {
     Display::drawLine(x_start, y_start, x_end, y_end, color);
     if (x_start == width) {
         if (y_start == height) {
-            x_start = 0;
-            y_start = 0;
+            x_start = 1;
+            y_start = 1;
         } else {
             y_start++;
         }
     } else {
-        y_start = 0;
+        y_start = 1;
         x_start++;
     }
 

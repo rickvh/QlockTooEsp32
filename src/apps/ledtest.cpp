@@ -14,8 +14,8 @@ void Ledtest::setup() {
 void Ledtest::loop() {
     hueCurrent += 0.05f;
 
-    if (x == 0) {
-        if (y == 0) {
+    if (x == 1) {
+        if (y == 1) {
             hueCurrent = hueRed;
         } else {
             hueCurrent = hueGreen;
@@ -29,12 +29,12 @@ void Ledtest::loop() {
     delay(2000);
 
     x++;
-    if (x == Display::WIDTH) {
+    if (x > Display::WIDTH) {
         y++;
-        x = 0;
+        x = 1;
 
-        if (y == Display::HEIGHT) {
-            y = 0;
+        if (y > Display::HEIGHT) {
+            y = 1;
         }
     }
 }

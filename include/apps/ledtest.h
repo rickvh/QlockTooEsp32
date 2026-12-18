@@ -11,8 +11,8 @@ class Ledtest : public App {
 
     const uint8_t width = Display::WIDTH;
     const uint8_t height = Display::HEIGHT;
-    uint8_t x = 0;
-    uint8_t y = 0;
+    uint8_t x = 1;
+    uint8_t y = 1;
 
     float hueRed = 0.0f;
     float hueGreen = 0.25f;

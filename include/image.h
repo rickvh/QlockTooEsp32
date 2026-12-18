@@ -32,6 +32,7 @@ class Image {
     const static uint8_t WIDTH = 11;
     const static uint8_t HEIGHT = 10;
     std::array<HsbColor, WIDTH * HEIGHT> pixels;
+    static size_t pixelIndex(Coordinate coordinate);
 
    public:
     enum class Preset {

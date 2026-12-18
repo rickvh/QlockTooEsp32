@@ -167,14 +167,18 @@ void Image::readFile(std::string filename) {
 }
 
 HsbColor Image::getColor(Coordinate coordinate) {
-    if (coordinate.x < 0 || coordinate.x > WIDTH || coordinate.y < 0 || coordinate.y > HEIGHT) {
+    if (coordinate.x < 1 || coordinate.x > WIDTH || coordinate.y < 1 || coordinate.y > HEIGHT) {
         return HsbColor(0.0f, 0.0f, 0.0f);
     }
-    return pixels[coordinate.y * WIDTH + coordinate.x];
+    return pixels[pixelIndex(coordinate)];
 }
 
 void Image::setColor(Coordinate coordinate, HsbColor color) {
-    pixels[coordinate.y * WIDTH + coordinate.x] = color;
+    pixels[pixelIndex(coordinate)] = color;
+}
+
+size_t Image::pixelIndex(Coordinate coordinate) {
+    return (HEIGHT - coordinate.y) * WIDTH + (coordinate.x - 1);
 }
 
 void Image::fill(HsbColor color) {

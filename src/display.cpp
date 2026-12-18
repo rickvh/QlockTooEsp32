@@ -11,7 +11,10 @@
 #endif
 
 namespace qlocktoo {
+    // x and y are 1-based, origin at the lower left corner.
     static uint16_t getLedByCoordinate(uint16_t x, uint16_t y) {
+        x--;
+        y--;
 #ifdef BOARD_FREESTYLE
         static uint8_t mapping[11][10] = {
             {73, 80, 102, 96, 58, 51, 22, 7, 30, 0},
@@ -121,8 +124,8 @@ namespace qlocktoo {
     }
 
     void Display::drawImage(Image &image) {
-        for (uint8_t y = 0; y < Display::HEIGHT; y++) {
-            for (uint8_t x = 0; x < Display::WIDTH; x++) {
+        for (uint8_t y = 1; y <= Display::HEIGHT; y++) {
+            for (uint8_t x = 1; x <= Display::WIDTH; x++) {
                 drawPixel(x, y, image.getColor({ x, y }));
             }
         }
