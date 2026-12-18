@@ -1,22 +1,23 @@
 #include "configservice.h"
 #include <SPIFFS.h>
+#include <Preferences.h>
 #include "Ticker.h"
 
 using namespace qlocktoo;
+
+static constexpr const char* NVS_NAMESPACE = "qlocktoo";
+static constexpr const char* NVS_KEY = "config";
     
 Config ConfigService::CONFIG;
 bool ConfigService::connectedToWifi;
 Ticker ConfigService::flashTicker;
 
 void ConfigService::saveInternally() {
-    auto configfile = SPIFFS.open(CONFIGFILE, "w");
-    if (!configfile) {
-        ESP_LOGE(LOG_TAG, "Failed to save config to filesystem");
-    }
-
-    configfile.write((unsigned char*) &CONFIG, sizeof(Config));
-    configfile.close();
-    ESP_LOGI(LOG_TAG, "Config saved to filesystem");
+    Preferences preferences;
+    preferences.begin(NVS_NAMESPACE, false);
+    preferences.putBytes(NVS_KEY, &CONFIG, sizeof(Config));
+    preferences.end();
+    ESP_LOGI(LOG_TAG, "Config saved to NVS");
 }
 
 void ConfigService::saveEventually() {
@@ -24,33 +25,26 @@ void ConfigService::saveEventually() {
     flashTicker.once(MIN_INTERVAL_SECONDS, &saveInternally);
 }
 
+static bool loadFromNvs(Config& config) {
+    Preferences preferences;
+    preferences.begin(NVS_NAMESPACE, true);
+    bool loaded = preferences.getBytesLength(NVS_KEY) == sizeof(Config)
+        && preferences.getBytes(NVS_KEY, &config, sizeof(Config)) == sizeof(Config);
+    preferences.end();
+    return loaded;
+}
+
+
 void ConfigService::init() {
-    if (!SPIFFS.exists(CONFIGFILE)) {
-        ESP_LOGI(LOG_TAG, "No configfile found...Initializing defaults");
-        CONFIG = Config();
-        return;
-    }
-
-    auto configfile = SPIFFS.open(CONFIGFILE);
-    if (!configfile) {
-        ESP_LOGE(LOG_TAG, "Failed to open configfile");
-    }
-
-    // check if filesize matches structsize
-    if (sizeof(Config) == configfile.size()) {
-        unsigned char * buffer = (unsigned char *) &CONFIG;
-        for(uint16_t i = 0; i < sizeof(Config); i++){
-            buffer[i] = configfile.read();
-        }
-        ESP_LOGI(LOG_TAG, "Config loaded from filesystem");
+    if (loadFromNvs(CONFIG)) {
+        ESP_LOGI(LOG_TAG, "Config loaded from NVS");
     } else {
-        ESP_LOGE(LOG_TAG, "Config corrupt...Initializing defaults");
+        ESP_LOGI(LOG_TAG, "No valid config found...Initializing defaults");
         CONFIG = Config();
         strcpy(CONFIG.networkConfig.hostname, "qlocktoo"); // TODO: add unique suffix based on MAC
         strcpy(CONFIG.networkConfig.ssid, "");
         strcpy(CONFIG.networkConfig.password, "");
     }
-    configfile.close();
     printConfig();
 }
 
