@@ -9,6 +9,8 @@ const api = (path, method = "GET", body) =>
 
 const setMode = (mode) => api("mode", "POST", { mode }).catch(console.error);
 
+const showImage = (image) => api("image", "POST", { image }).catch(console.error);
+
 const pickers = {};
 let saving = false;
 let dirty = false;
@@ -55,7 +57,7 @@ async function loadColors() {
   }
 }
 
-const networkForm = document.querySelector("#network form");
+const networkForm = document.querySelector("#settings form");
 const submitButton = networkForm.querySelector("button");
 
 networkForm.addEventListener("input", () => {
@@ -82,8 +84,8 @@ const screens = {
     setMode("clock");
     loadColors().catch(console.error);
   },
-  swirl: () => setMode("swirl"),
-  network: () => loadNetwork().catch(console.error),
+  fun: () => {},
+  settings: () => loadNetwork().catch(console.error),
 };
 
 for (const button of document.querySelectorAll("nav button")) {
@@ -93,6 +95,14 @@ for (const button of document.querySelectorAll("nav button")) {
     for (const other of document.querySelectorAll("nav button")) other.classList.toggle("active", other === button);
     for (const section of document.querySelectorAll("section")) section.hidden = section.id !== mode;
     screens[mode]();
+  });
+}
+
+for (const button of document.querySelectorAll(".choices button")) {
+  button.addEventListener("click", () => {
+    for (const other of document.querySelectorAll(".choices button")) other.classList.toggle("active", other === button);
+    if (button.dataset.image) showImage(button.dataset.image);
+    else setMode(button.dataset.mode);
   });
 }
 

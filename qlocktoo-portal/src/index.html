@@ -12,8 +12,8 @@
 <main>
   <nav>
     <button data-mode="clock">Clock</button>
-    <button data-mode="swirl">Swirl</button>
-    <button data-mode="network">Network</button>
+    <button data-mode="fun">Fun</button>
+    <button data-mode="settings">Settings</button>
   </nav>
 
   <p id="hint">Kies een modus</p>
@@ -30,18 +30,28 @@
     </details>
   </section>
 
-  <section id="swirl" hidden>
-    <h1>Swirl</h1>
+  <section id="fun" hidden>
+    <h1>Fun</h1>
+    <div class="choices">
+      <button data-image="xmas">Xmas</button>
+      <button data-image="snowman">Snowman</button>
+      <button data-mode="swirl">Swirl</button>
+    </div>
   </section>
 
-  <section id="network" hidden>
-    <h1>Network configuration</h1>
+  <section id="settings" hidden>
+    <h1>Settings</h1>
+    <h2>Network configuration</h2>
     <form>
       <label>SSID <input name="ssid" placeholder="mynetwork" required></label>
       <label>Password <input name="password" placeholder="secret1234"></label>
       <label>Hostname <input name="hostname" placeholder="qlocktoo" required></label>
       <button type="submit" disabled>Submit</button>
     </form>
+    <h2>Debug</h2>
+    <div class="choices">
+      <button data-mode="ledtest">Ledtest</button>
+    </div>
   </section>
 </main>
 <footer>Frontend: __VERSION__ &middot; Backend: <span id="backend">unknown</span></footer>
