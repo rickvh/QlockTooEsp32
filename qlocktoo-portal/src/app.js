@@ -13,7 +13,7 @@ const showImage = (image) => api("image", "POST", { image }).catch(console.error
 
 const pickers = {};
 let saving = false;
-let dirty = false;
+let pending = null;
 
 function createPickers() {
   for (const details of document.querySelectorAll("[data-color]")) {
@@ -36,25 +36,57 @@ function colorPayload() {
   );
 }
 
-// Only one request in flight; changes made meanwhile are sent afterwards.
-async function saveColors() {
-  if (saving) {
-    dirty = true;
-    return;
+const effectsPanel = document.getElementById("effects");
+
+function effectsPayload() {
+  const effects = {};
+  for (const effect of effectsPanel.querySelectorAll("[data-effect]")) {
+    effects[effect.dataset.effect] = {};
+    for (const input of effect.querySelectorAll("[data-field]")) {
+      effects[effect.dataset.effect][input.dataset.field] = input.type === "checkbox" ? input.checked : Number(input.value);
+    }
   }
+  return effects;
+}
+
+function showEffects(effects) {
+  for (const effect of effectsPanel.querySelectorAll("[data-effect]")) {
+    for (const input of effect.querySelectorAll("[data-field]")) {
+      const value = effects?.[effect.dataset.effect]?.[input.dataset.field];
+      if (value === undefined) continue;
+      if (input.type === "checkbox") input.checked = value;
+      else input.value = value;
+      if (input.nextElementSibling) input.nextElementSibling.textContent = value;
+    }
+  }
+}
+
+effectsPanel.addEventListener("input", (event) => {
+  if (event.target.nextElementSibling?.tagName === "OUTPUT") event.target.nextElementSibling.textContent = event.target.value;
+});
+effectsPanel.addEventListener("change", () => saveClock({ effects: effectsPayload() }));
+
+// Only one request in flight; changes made meanwhile are merged and sent afterwards.
+async function saveClock(changes) {
+  pending = { ...pending, ...changes };
+  if (saving) return;
   saving = true;
-  do {
-    dirty = false;
-    await api("clock", "POST", colorPayload()).catch(console.error);
-  } while (dirty);
+  while (pending) {
+    const body = pending;
+    pending = null;
+    await api("clock", "POST", body).catch(console.error);
+  }
   saving = false;
 }
 
-async function loadColors() {
+const saveColors = () => saveClock(colorPayload());
+
+async function loadClock() {
   const config = await api("clock");
   for (const key of COLOR_KEYS) {
     pickers[key].color.hsv = { h: config[key].h * 360, s: config[key].s * 100, v: config[key].v * 100 };
   }
+  showEffects(config.effects);
 }
 
 const networkForm = document.querySelector("#settings form");
@@ -82,7 +114,7 @@ const screens = {
   clock: () => {
     if (!pickers.colorItIs) createPickers();
     setMode("clock");
-    loadColors().catch(console.error);
+    loadClock().catch(console.error);
   },
   fun: () => {},
   settings: () => loadNetwork().catch(console.error),

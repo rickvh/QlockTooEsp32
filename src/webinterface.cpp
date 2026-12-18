@@ -30,7 +30,7 @@ void Webinterface::begin() {
         ESP_LOGI(LOG_TAG, "Current clock config requested");
         auto config = &ConfigService::CONFIG.clockConfig;
         
-        StaticJsonDocument<256> jsonDoc;
+        StaticJsonDocument<768> jsonDoc;
         auto colorItIs = jsonDoc.createNestedObject("colorItIs");
         auto colorWords = jsonDoc.createNestedObject("colorWords");
         auto colorHour = jsonDoc.createNestedObject("colorHour");
@@ -43,6 +43,7 @@ void Webinterface::begin() {
         colorHour[KEY_HUE] = config->colorHour.H;
         colorHour[KEY_SATURATION] = config->colorHour.S;
         colorHour[KEY_VALUE] = config->colorHour.B;
+        ConfigService::effectsToJson(jsonDoc.createNestedObject("effects"));
 
         String response;
         serializeJsonPretty(jsonDoc, response);
@@ -77,34 +78,26 @@ void Webinterface::begin() {
         request->send(200, "application/json", response);
     });
 
+    // Partial updates: keys missing from the body leave the stored value untouched.
     server.on("/api/clock", HTTP_POST, [](AsyncWebServerRequest *request) {}, nullptr, [&](AsyncWebServerRequest *request, uint8_t *data, size_t len, size_t index, size_t total) {
-        StaticJsonDocument<512> jsonDoc;
-        if (DeserializationError::Ok == deserializeJson(jsonDoc, (const char *)data)) {
+        StaticJsonDocument<768> jsonDoc;
+        if (DeserializationError::Ok == deserializeJson(jsonDoc, data, len)) {
             ESP_LOGI(LOG_TAG, "Updating clock config");
             auto config = &ConfigService::CONFIG.clockConfig;
-            float h, s, v;
+            auto readColor = [&](const char *key, HsbColor &target) {
+                JsonObjectConst color = jsonDoc[key];
+                if (color.isNull()) return;
+                target = HsbColor(color[KEY_HUE] | 0.0f, color[KEY_SATURATION] | 0.0f, color[KEY_VALUE] | 0.0f);
+            };
+            readColor("colorItIs", config->colorItIs);
+            readColor("colorWords", config->colorWords);
+            readColor("colorHour", config->colorHour);
 
-            auto color = jsonDoc["colorItIs"];
-            h = color[KEY_HUE] | 0.0f;
-            s = color[KEY_SATURATION] | 0.0f;
-            v = color[KEY_VALUE] | 0.0f;
-            config->colorItIs = HsbColor(h, s, v);
-            ESP_LOGD(LOG_TAG, "HSV colorItIs: %f, %f, %f", h, s, v);
+            JsonObjectConst effects = jsonDoc["effects"];
+            if (!effects.isNull()) {
+                ConfigService::effectsFromJson(effects);
+            }
 
-            color = jsonDoc["colorWords"];
-            h = color[KEY_HUE] | 0.0f;
-            s = color[KEY_SATURATION] | 0.0f;
-            v = color[KEY_VALUE] | 0.0f;
-            config->colorWords = HsbColor(h, s, v);
-            ESP_LOGD(LOG_TAG, "HSV colorWords: %f, %f, %f", h, s, v);
-
-            color = jsonDoc["colorHour"];
-            h = color[KEY_HUE] | 0.0f;
-            s = color[KEY_SATURATION] | 0.0f;
-            v = color[KEY_VALUE] | 0.0f;
-            config->colorHour = HsbColor(h, s, v);
-            ESP_LOGD(LOG_TAG, "HSV colorHour: %f, %f, %f", h, s, v);   
-            
             // TODO: Only save when there's a difference with the already stored 
             ConfigService::saveEventually();
         }

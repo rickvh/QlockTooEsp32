@@ -1,6 +1,7 @@
 #pragma once
 #include "display.h"
 #include "Ticker.h"
+#include <ArduinoJson.h>
 
 using namespace std;
 
@@ -11,6 +12,14 @@ typedef struct {
     HsbColor colorWords;
     HsbColor colorHour;
 } ClockConfig;
+
+// Persisted as JSON (see ConfigService), not as a raw struct: new effects or options can be added without invalidating stored settings.
+struct EffectsConfig {
+    bool fadeEnabled = false;
+    float fadeDurationSeconds = 2.0f;
+    bool snakeEnabled = false;
+    uint8_t snakeSpeed = 5;
+};
 
 typedef struct {
     char hostname[32];
@@ -37,6 +46,10 @@ class ConfigService {
     public:
         // Holds the configuration of QlockToo. Configuration is loaded upon class initialisation.
         static Config CONFIG;
+        static EffectsConfig EFFECTS;
+        // Fields missing from the JSON keep their current value; values are clamped to their valid range.
+        static void effectsFromJson(JsonObjectConst json);
+        static void effectsToJson(JsonObject json);
         static bool connectedToWifi;
         // Set when the configuration changed; consumers clear it after applying the change.
         static volatile bool configDirty;

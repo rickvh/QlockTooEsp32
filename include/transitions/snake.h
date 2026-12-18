@@ -19,12 +19,12 @@ class Snake : public Transition {
 
         static constexpr const char* LOG_TAG = "snake";
         bool done = false;
-        int delayBetweenMoves = 5000; //ms
+        uint8_t speed;
         int frame = 0;
         void setup();
 
     public:
-        Snake(Image &from, Image &to) : Transition(from, to) { setup(); };
+        Snake(Image &from, Image &to, uint8_t speed) : Transition(from, to), speed(speed) { setup(); };
         void update() override;
         bool isDone() override { return done; }
 };

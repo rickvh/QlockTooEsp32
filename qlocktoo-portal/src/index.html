@@ -23,6 +23,17 @@
     <details data-color="colorItIs"><summary>Het is</summary></details>
     <details data-color="colorWords"><summary>Vijf/tien/kwart/voor/over/half</summary></details>
     <details data-color="colorHour"><summary>Uur van de dag</summary></details>
+    <details id="effects">
+      <summary>Effects</summary>
+      <div class="effect" data-effect="fade">
+        <label><input type="checkbox" data-field="enabled"> Fade</label>
+        <label class="option">Vertraging <input type="range" data-field="duration" min="0.5" max="10" step="0.5"><output></output> s</label>
+      </div>
+      <div class="effect" data-effect="snake">
+        <label><input type="checkbox" data-field="enabled"> Snake</label>
+        <label class="option">Snelheid <input type="range" data-field="speed" min="1" max="10" step="1"><output></output> stappen/sec</label>
+      </div>
+    </details>
     <details>
       <summary>Opties</summary>
       <label><input type="checkbox"> Toon minuten</label>
@@ -51,6 +62,11 @@
     <h2>Debug</h2>
     <div class="choices">
       <button data-mode="ledtest">Ledtest</button>
+    </div>
+    <h2>Simulate transition</h2>
+    <div class="choices">
+      <button data-simulate="fade">Fade</button>
+      <button data-simulate="snake">Snake</button>
     </div>
   </section>
 </main>

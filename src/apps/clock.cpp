@@ -1,5 +1,5 @@
 #include "apps/clock.h"
-#include "transitions/fade.h"
+#include "transitions/effects.h"
 #include <memory>
 #include <string>
 #include <vector>
@@ -45,7 +45,10 @@ void Clock::loop() {
         ESP_LOGD(LOG_TAG, "Activate transition");
         auto previousTimeImage = getImageFromTime(previousTime);
         auto currentTimeImage = getImageFromTime(currentTime);
-        transition = unique_ptr<Transition>(new Fade(previousTimeImage, currentTimeImage));
+        transition = createRandomTransition(previousTimeImage, currentTimeImage);
+        if (!transition) {
+            Display::drawImage(currentTimeImage);
+        }
     }
     previousTime = currentTime; 
 

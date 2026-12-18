@@ -25,22 +25,12 @@ void Snake::setup() {
     */
 }
 
+// Placeholder until the snake animation exists: shows the new time after one step (speed is in steps per second).
 void Snake::update() {
     frame++;
     ESP_LOGD(LOG_TAG, "show frame %u", frame);
-    Display::clear();
-
-    switch (frame) {
-        case 1:
-            // from->show();
-            break;
-        case 2:
-            // to->show();
-            done = true;
-            break;
-        default:
-            break;
-    }
-
-    delay(5000);
+    delay(1000 / speed);
+    Display::drawImage(to);
+    Display::show();
+    done = true;
 }
