@@ -38,6 +38,8 @@ class ConfigService {
         // Holds the configuration of QlockToo. Configuration is loaded upon class initialisation.
         static Config CONFIG;
         static bool connectedToWifi;
+        // Set when the configuration changed; consumers clear it after applying the change.
+        static volatile bool configDirty;
         /**
          * Store config in flash, while also taking care not to write too frequently to flash memory in order to minimize wear leveling. After each save action, the next save action
          * is hold back x seconds before it's actually being written to flash again. The values to store are evaluated at the moment

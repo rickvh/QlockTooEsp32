@@ -1,5 +1,5 @@
-import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { ModeService } from '../mode.service';
 
 @Component({
     selector: 'app-swirl',
@@ -10,12 +10,10 @@ import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 })
 export class SwirlComponent implements OnInit {
 
-  constructor(private http: HttpClient) { }
+  constructor(private modeService: ModeService) { }
 
   ngOnInit(): void {
-    this.http.post('/api/swirl', { }).subscribe(data => {
-      console.log(data);
-    })
+    this.modeService.setMode('swirl');
   }
 
 }

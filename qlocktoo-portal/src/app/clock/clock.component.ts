@@ -1,6 +1,7 @@
 import { ClockService } from './clock.service';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ClockConfig } from './clock.config';
+import { ModeService } from '../mode.service';
 
 
 @Component({
@@ -13,12 +14,13 @@ import { ClockConfig } from './clock.config';
 export class ClockComponent implements OnInit {
   config: ClockConfig;
 
-  constructor(private clockService: ClockService) {
+  constructor(private clockService: ClockService, private modeService: ModeService) {
     this.config = this.clockService.getDefault();
     clockService.getConfig().subscribe((config) => this.config = config);
   }
 
   ngOnInit(): void {
+    this.modeService.setMode('clock');
     this.submitToClock();
   }
 

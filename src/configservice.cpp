@@ -10,6 +10,7 @@ static constexpr const char* NVS_KEY = "config";
     
 Config ConfigService::CONFIG;
 bool ConfigService::connectedToWifi;
+volatile bool ConfigService::configDirty = false;
 Ticker ConfigService::flashTicker;
 
 void ConfigService::saveInternally() {
@@ -21,6 +22,7 @@ void ConfigService::saveInternally() {
 }
 
 void ConfigService::saveEventually() {
+    configDirty = true;
     ESP_LOGI(LOG_TAG, "Configuration scheduled to be stored in flash");
     flashTicker.once(MIN_INTERVAL_SECONDS, &saveInternally);
 }

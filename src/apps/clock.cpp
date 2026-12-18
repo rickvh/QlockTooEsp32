@@ -32,7 +32,8 @@ void Clock::loop() {
         return;
     }
 
-    if (!clockInitialised) {
+    if (!clockInitialised || ConfigService::configDirty) {
+        ConfigService::configDirty = false;
         Image currentTimeImage = getImageFromTime(currentTime);
         Display::drawImage(currentTimeImage);
         Display::show();

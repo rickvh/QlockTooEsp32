@@ -43,10 +43,6 @@ void Webinterface::begin() {
         colorHour[KEY_HUE] = config->colorHour.H;
         colorHour[KEY_SATURATION] = config->colorHour.S;
         colorHour[KEY_VALUE] = config->colorHour.B;
-        
-        // TODO: tempcode om naar clock-mode te gaan zonder dat er een kleurconfig wordt opgeslagen. TODO: kleurconfig loskoppelen van mode setten
-        auto newMode = Mode::Clock;
-        xQueueOverwrite(xChangeAppQueue, &newMode);
 
         String response;
         serializeJsonPretty(jsonDoc, response);
@@ -112,8 +108,6 @@ void Webinterface::begin() {
             // TODO: Only save when there's a difference with the already stored 
             ConfigService::saveEventually();
         }
-        auto newMode = Mode::Clock;
-        xQueueOverwrite(xChangeAppQueue, &newMode);
         request->send(200, "application/json", "{ \"status\": \"success\" }");
     });
 
@@ -155,16 +149,25 @@ void Webinterface::begin() {
         request->send(400, "application/json", "{ \"status\": \"specify 'image'\" }");
     });
 
-    server.on("/api/swirl", HTTP_POST, [](AsyncWebServerRequest *request) {}, nullptr, [&](AsyncWebServerRequest *request, uint8_t *data, size_t len, size_t index, size_t total) {
-        ESP_LOGI(LOG_TAG, "Mode set to SWIRL");
-        auto newMode = Mode::Swirl;
-        xQueueOverwrite(xChangeAppQueue, &newMode);
-        request->send(200, "application/json", "{ \"status\": \"success\" }");
-    });
-
-    server.on("/api/ledtest", HTTP_POST, [](AsyncWebServerRequest *request) {}, nullptr, [&](AsyncWebServerRequest *request, uint8_t *data, size_t len, size_t index, size_t total) {
-        ESP_LOGI(LOG_TAG, "Mode set to LEDTEST");
-        auto newMode = Mode::Ledtest;
+    server.on("/api/mode", HTTP_POST, [](AsyncWebServerRequest *request) {}, nullptr, [&](AsyncWebServerRequest *request, uint8_t *data, size_t len, size_t index, size_t total) {
+        StaticJsonDocument<64> jsonDoc;
+        if (DeserializationError::Ok != deserializeJson(jsonDoc, (const char *)data, len)) {
+            request->send(400, "application/json", "{ \"status\": \"invalid json\" }");
+            return;
+        }
+        String mode = jsonDoc["mode"] | "";
+        Mode newMode;
+        if (mode.equals("clock")) {
+            newMode = Mode::Clock;
+        } else if (mode.equals("swirl")) {
+            newMode = Mode::Swirl;
+        } else if (mode.equals("ledtest")) {
+            newMode = Mode::Ledtest;
+        } else {
+            request->send(400, "application/json", "{ \"status\": \"unknown mode\" }");
+            return;
+        }
+        ESP_LOGI(LOG_TAG, "Mode set to %s", modeToString(newMode));
         xQueueOverwrite(xChangeAppQueue, &newMode);
         request->send(200, "application/json", "{ \"status\": \"success\" }");
     });

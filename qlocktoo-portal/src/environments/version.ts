@@ -1,1 +1,1 @@
-export const FRONTEND_VERSION = "1.2.0-4-g44f3739-dirty";
+export const FRONTEND_VERSION = "1.2.0-6-g0edf27b-dirty";
