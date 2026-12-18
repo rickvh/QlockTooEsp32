@@ -1,11 +1,13 @@
-import { Component, ElementRef, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import iro from '@jaames/iro';
 import IroColorValue from '@jaames/iro';
 
 
 @Component({
-  selector: 'app-colorpicker',
-  template: ''
+    selector: 'app-colorpicker',
+    template: '',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class ColorpickerComponent implements OnInit {
   private colorpicker: any;

@@ -1,10 +1,12 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
-  selector: 'app-swirl',
-  templateUrl: './swirl.component.html',
-  styleUrls: ['./swirl.component.scss']
+    selector: 'app-swirl',
+    templateUrl: './swirl.component.html',
+    styleUrls: ['./swirl.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class SwirlComponent implements OnInit {
 

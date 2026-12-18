@@ -58,13 +58,25 @@
   </div>
 
   <!-- Mode inclusion -->
-  <div [ngSwitch]="mode.value">
-      <p *ngSwitchDefault>Kies een modus</p>
-      <p *ngSwitchCase="'clock'"><app-clock mode="digital"></app-clock></p>
-      <p *ngSwitchCase="'swirl'"><app-swirl></app-swirl></p>
-      <p *ngSwitchCase="'draw'"><app-draw></app-draw></p>
-      <p *ngSwitchCase="'network'"><app-network></app-network></p>
-  </div>
+  <div>
+@switch (mode.value) {
+      @default {
+<p>Kies een modus</p>
+}
+      @case ('clock') {
+<p><app-clock mode="digital"></app-clock></p>
+}
+      @case ('swirl') {
+<p><app-swirl></app-swirl></p>
+}
+      @case ('draw') {
+<p><app-draw></app-draw></p>
+}
+      @case ('network') {
+<p><app-network></app-network></p>
+}
+  }
+</div>
 
   <!-- Footer -->
   <footer>

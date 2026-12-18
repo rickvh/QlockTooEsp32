@@ -1,13 +1,15 @@
 import IroColorValue from '@jaames/iro';
 import { RGBW } from './../image/image';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Image } from '../image/image';
 
 @Component({
-  selector: 'app-draw',
-  templateUrl: './draw.component.html',
-  styleUrls: ['./draw.component.scss'],
-  inputs: ['image']
+    selector: 'app-draw',
+    templateUrl: './draw.component.html',
+    styleUrls: ['./draw.component.scss'],
+    inputs: ['image'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class DrawComponent implements OnInit {
   color: IroColorValue.Color;
