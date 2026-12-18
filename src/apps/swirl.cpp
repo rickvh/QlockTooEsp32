@@ -13,8 +13,8 @@ void Swirl::setup() {
 }
 
 void Swirl::loop() {
-    uint16_t x_end = width - x_start;
-    uint16_t y_end = height - y_start;
+    uint16_t x_end = width + 1 - x_start;
+    uint16_t y_end = height + 1 - y_start;
 
     hue += 0.01f;
     if (hue > 1) {
