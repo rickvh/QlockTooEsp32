@@ -1,15 +1,51 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="nl">
 <head>
-  <meta charset="utf-8">
-  <title>Qlocktoo Portal</title>
-  <base href="/">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" type="image/x-icon" href="favicon.ico">
-  <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>QlockT</title>
+<style>/*STYLE*/</style>
 </head>
-<body class="mat-typography">
-  <app-root></app-root>
+<body>
+<header>QlockToo</header>
+<main>
+  <nav>
+    <button data-mode="clock">Clock</button>
+    <button data-mode="swirl">Swirl</button>
+    <button data-mode="network">Network</button>
+  </nav>
+
+  <p id="hint">Kies een modus</p>
+
+  <section id="clock" hidden>
+    <h1>Clock</h1>
+    <details data-color="colorItIs"><summary>Het is</summary></details>
+    <details data-color="colorWords"><summary>Vijf/tien/kwart/voor/over/half</summary></details>
+    <details data-color="colorHour"><summary>Uur van de dag</summary></details>
+    <details>
+      <summary>Opties</summary>
+      <label><input type="checkbox"> Toon minuten</label>
+      <label><input type="checkbox"> Dim wanneer donker</label>
+    </details>
+  </section>
+
+  <section id="swirl" hidden>
+    <h1>Swirl</h1>
+  </section>
+
+  <section id="network" hidden>
+    <h1>Network configuration</h1>
+    <form>
+      <label>SSID <input name="ssid" placeholder="mynetwork" required></label>
+      <label>Password <input name="password" placeholder="secret1234"></label>
+      <label>Hostname <input name="hostname" placeholder="qlocktoo" required></label>
+      <button type="submit" disabled>Submit</button>
+    </form>
+  </section>
+</main>
+<footer>Frontend: __VERSION__ &middot; Backend: <span id="backend">unknown</span></footer>
+<script>/*IRO*/</script>
+<script>/*APP*/</script>
 </body>
 </html>

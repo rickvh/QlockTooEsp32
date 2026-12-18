@@ -1,54 +1,12 @@
 {
   "name": "qlocktoo-portal",
   "version": "0.0.0",
-  "scripts": {
-    "ng": "ng",
-    "prebuild": "node scripts-version.mjs",
-    "prebuild:prod": "node scripts-version.mjs",
-    "start": "ng serve --proxy-config proxy.conf.json",
-    "build": "ng build",
-    "build:prod": "ng build --configuration production && gzip -9 dist/**/*",
-    "test": "ng test",
-    "lint": "ng lint",
-    "e2e": "ng e2e"
-  },
   "private": true,
-  "dependencies": {
-    "@angular/animations": "^22.3.4",
-    "@angular/cdk": "^22.3.4",
-    "@angular/common": "^22.3.4",
-    "@angular/compiler": "^22.3.4",
-    "@angular/core": "^22.3.4",
-    "@angular/forms": "^22.3.4",
-    "@angular/material": "^22.3.4",
-    "@angular/platform-browser": "^22.3.4",
-    "@angular/platform-browser-dynamic": "^22.3.4",
-    "@angular/router": "^22.3.4",
-    "@jaames/iro": "^5.5.2",
-    "preact": "^10.29.8",
-    "rxjs": "~6.6.0",
-    "tslib": "^2.0.0",
-    "webpack-bundle-analyzer": "^4.7.0",
-    "zone.js": "^0.15.1"
+  "type": "module",
+  "scripts": {
+    "build:prod": "node build.mjs"
   },
-  "devDependencies": {
-    "@angular-devkit/build-angular": "^22.3.2",
-    "@angular/cli": "^22.3.2",
-    "@angular/compiler-cli": "^22.3.4",
-    "@types/jasmine": "~3.6.0",
-    "@types/node": "^12.11.1",
-    "codelyzer": "^6.0.0",
-    "istanbul-lib-instrument": "^6.0.3",
-    "jasmine-core": "~3.6.0",
-    "jasmine-spec-reporter": "~5.0.0",
-    "karma": "~6.4.1",
-    "karma-chrome-launcher": "~3.1.0",
-    "karma-coverage": "~2.0.3",
-    "karma-jasmine": "~4.0.0",
-    "karma-jasmine-html-reporter": "^1.5.0",
-    "protractor": "~7.0.0",
-    "ts-node": "~8.3.0",
-    "tslint": "~6.1.0",
-    "typescript": "^6.0.3"
+  "dependencies": {
+    "@jaames/iro": "^5.5.2"
   }
 }
