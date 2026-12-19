@@ -26,6 +26,7 @@
 #include "apps/imageviewer.h"
 #include "tz.h"
 #include "image.h"
+#include "imagestore.h"
 #include "animation.h"
 #include "buildinfo.h"
 #include <SPIFFS.h>
@@ -121,6 +122,7 @@ void setup() {
   if (!SPIFFS.begin(true)) {
     ESP_LOGE(LOG_TAG, "SPIFFS cannot be opened\n");
   };
+  ImageStore::begin();
   ESP_LOGI(LOG_TAG, "Setup RTOS queues");
   xChangeAppQueue = xQueueCreate(1, sizeof(Mode));
   xWifiConfigChangedQueue = xQueueCreate(1, sizeof(NetworkConfig));
@@ -151,8 +153,7 @@ void startNewYearCountdownIfDue() {
     case Mode::Clock:
     case Mode::Swirl:
     case Mode::Ledtest:
-    case Mode::Xmas:
-    case Mode::Snow:
+    case Mode::Image:
       break;
     default:
       return;
@@ -207,7 +208,7 @@ void runAppTask(void * parameter) {
 }
 
 void changeMode(qlocktoo::Mode mode) {
-  if (currentMode == mode) {
+  if (currentMode == mode && mode != Mode::Image) {
     return;
   }
   currentMode = mode;
@@ -226,12 +227,12 @@ void changeMode(qlocktoo::Mode mode) {
     case Mode::OTAinProgress:
       currentApp = new Animation(Animation::Preset::Wifi);
       break;
-    case Mode::Xmas:
-      currentApp = new Imageviewer(Image(Image::Preset::XmasTree));
+    case Mode::Image: {
+      Image image(Image::Preset::Error);
+      ImageStore::load(ImageStore::selected(), image);
+      currentApp = new Imageviewer(image);
       break;
-    case Mode::Snow:
-      currentApp = new Imageviewer(Image(Image::Preset::Snowman));
-      break;
+    }
     case Mode::WifiSetupRequired:
     case Mode::Error:
       currentApp = new Imageviewer(Image(Image::Preset::Error));

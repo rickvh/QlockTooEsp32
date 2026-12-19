@@ -12,6 +12,7 @@
 <main>
   <nav>
     <button data-mode="clock">Clock</button>
+    <button data-mode="images">Images</button>
     <button data-mode="fun">Fun</button>
     <button data-mode="settings">Settings</button>
   </nav>
@@ -86,11 +87,28 @@
     </details>
   </section>
 
+  <section id="images" hidden>
+    <h1>Images</h1>
+    <div id="gallery-view">
+      <div id="gallery" class="gallery"></div>
+      <button id="new-image" class="primary">Nieuw plaatje</button>
+    </div>
+    <div id="editor" hidden>
+      <input id="image-name" type="text" maxlength="24" placeholder="Naam" autocomplete="off">
+      <canvas id="grid" width="440" height="400"></canvas>
+      <div id="image-picker" class="picker"></div>
+      <div class="actions">
+        <button id="eraser">Gum</button>
+        <button id="reset-image">Reset</button>
+        <button id="close-editor">Sluiten</button>
+        <button id="save-image" class="primary">Opslaan</button>
+      </div>
+    </div>
+  </section>
+
   <section id="fun" hidden>
     <h1>Fun</h1>
     <div class="choices">
-      <button data-image="xmas">Xmas</button>
-      <button data-image="snowman">Snowman</button>
       <button data-mode="swirl">Swirl</button>
     </div>
   </section>
