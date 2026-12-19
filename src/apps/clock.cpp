@@ -20,6 +20,7 @@ void Clock::setup() {
     ESP_LOGI(LOG_TAG, "Clock setup");
     Display::begin();
     Display::clear();
+    Display::show();
 }
 
 void Clock::loop() {
@@ -29,8 +30,8 @@ void Clock::loop() {
     }
 
     // update time
-    if (!getLocalTime(&this->currentTime)) {
-        ESP_LOGI(LOG_TAG, "Failed to obtain time");
+    if (!getLocalTime(&this->currentTime, 500)) {
+        ESP_LOGD(LOG_TAG, "Waiting for NTP time");
         return;
     }
 

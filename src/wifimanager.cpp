@@ -5,6 +5,8 @@
 
 using namespace qlocktoo;
 
+void setupNTP();
+
 WifiManager::WifiManager() {
 }
 
@@ -94,6 +96,7 @@ void WifiManager::WiFiEvent(arduino_event_id_t event, arduino_event_info_t info)
         case ARDUINO_EVENT_WIFI_STA_GOT_IP:
             ESP_LOGI(LOG_TAG, "STA Got IP: %s", WiFi.localIP().toString());
             apActive = false;
+            setupNTP();
             WiFi.enableAP(false);
             showClock();
             break;
