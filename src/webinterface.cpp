@@ -13,10 +13,28 @@
 #include "apps/clock.h"
 #include "transitions/effects.h"
 #include "configservice.h"
+#include "imagestore.h"
 #include "buildinfo.h"
 
 using namespace std;
 using namespace qlocktoo;
+
+// Returns the complete body once the last chunk arrived, nullptr while still receiving or after rejecting it.
+static const char *collectBody(AsyncWebServerRequest *request, uint8_t *data, size_t len, size_t index, size_t total) {
+    if (total > ImageStore::MAX_BODY_SIZE) {
+        if (index == 0) request->send(413, "application/json", "{ \"status\": \"body too large\" }");
+        return nullptr;
+    }
+    if (index == 0) {
+        request->_tempObject = malloc(total + 1);
+    }
+    char *buffer = (char *)request->_tempObject;
+    if (!buffer) return nullptr;
+    memcpy(buffer + index, data, len);
+    if (index + len < total) return nullptr;
+    buffer[total] = 0;
+    return buffer;
+}
 
 Webinterface::Webinterface(int port) : server(AsyncWebServer(port)) {
     ESP_LOGI(LOG_TAG, "Webinterface started on port: %u", port);
@@ -131,28 +149,60 @@ void Webinterface::begin() {
     });
 
     server.on("/api/image", HTTP_POST, [](AsyncWebServerRequest *request) {}, nullptr, [&](AsyncWebServerRequest *request, uint8_t *data, size_t len, size_t index, size_t total) {
-        StaticJsonDocument<256> jsonDoc;
-        if (DeserializationError::Ok == deserializeJson(jsonDoc, (const char *)data)) {
-            String image = jsonDoc["image"] | "";
-            ESP_LOGI(LOG_TAG, "Mode set to show image: %s", image);
-            
-            Mode newMode;
-            if (image.equals("xmas")) {
-                newMode = Mode::Xmas;
-            } else if (image.equals("snowman")) {
-                newMode = Mode::Snow;
-            } else if (image.equals("error")) {
-                newMode = Mode::Error;
-            } else if (image.equals("wifi")) {
-                newMode = Mode::WifiConnecting;
-            } else {
-                request->send(400, "application/json", "{ \"status\": \"image does not exist\" }");
+        const char *body = collectBody(request, data, len, index, total);
+        if (!body) return;
+        StaticJsonDocument<128> jsonDoc;
+        if (DeserializationError::Ok != deserializeJson(jsonDoc, body)) {
+            request->send(400, "application/json", "{ \"status\": \"invalid json\" }");
+            return;
+        }
+        String image = jsonDoc["image"] | "";
+        String id = jsonDoc["id"] | "";
+        Mode newMode;
+        if (!id.isEmpty()) {
+            if (!ImageStore::exists(id)) {
+                request->send(404, "application/json", "{ \"status\": \"image does not exist\" }");
                 return;
             }
-            xQueueSend(xChangeAppQueue, &newMode, 0);
-            request->send(200, "application/json", "{ \"status\": \"success\" }");
+            ImageStore::select(id);
+            newMode = Mode::Image;
+        } else if (image.equals("error")) {
+            newMode = Mode::Error;
+        } else if (image.equals("wifi")) {
+            newMode = Mode::WifiConnecting;
+        } else {
+            request->send(400, "application/json", "{ \"status\": \"specify id or image\" }");
+            return;
         }
-        request->send(400, "application/json", "{ \"status\": \"specify 'image'\" }");
+        ESP_LOGI(LOG_TAG, "Mode set to show image");
+        xQueueOverwrite(xChangeAppQueue, &newMode);
+        request->send(200, "application/json", "{ \"status\": \"success\" }");
+    });
+
+    server.on("/api/images", HTTP_GET, [](AsyncWebServerRequest *request) {
+        AsyncResponseStream *response = request->beginResponseStream("application/json");
+        ImageStore::writeAll(*response);
+        request->send(response);
+    });
+
+    server.on("/api/images", HTTP_PUT, [](AsyncWebServerRequest *request) {}, nullptr, [&](AsyncWebServerRequest *request, uint8_t *data, size_t len, size_t index, size_t total) {
+        const char *body = collectBody(request, data, len, index, total);
+        if (!body) return;
+        String id = request->hasParam("id") ? request->getParam("id")->value() : "";
+        if (!ImageStore::save(id, body)) {
+            request->send(400, "application/json", "{ \"status\": \"invalid image or storage full\" }");
+            return;
+        }
+        request->send(200, "application/json", "{ \"status\": \"success\" }");
+    });
+
+    server.on("/api/images", HTTP_DELETE, [](AsyncWebServerRequest *request) {
+        String id = request->hasParam("id") ? request->getParam("id")->value() : "";
+        if (!ImageStore::remove(id)) {
+            request->send(404, "application/json", "{ \"status\": \"image does not exist\" }");
+            return;
+        }
+        request->send(200, "application/json", "{ \"status\": \"success\" }");
     });
 
     server.on("/api/transition", HTTP_POST, [](AsyncWebServerRequest *request) {}, nullptr, [&](AsyncWebServerRequest *request, uint8_t *data, size_t len, size_t index, size_t total) {

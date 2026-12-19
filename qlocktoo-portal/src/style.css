@@ -139,3 +139,33 @@ footer { padding: 24px 16px; text-align: center; font-size: 12px; color: var(--m
 .choices button.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
 
 h2 { margin: 24px 0 12px; font-size: 16px; font-weight: 600; color: var(--muted); }
+
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.card { display: flex; flex-direction: column; gap: 8px; padding: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+.card canvas { width: 100%; border-radius: 6px; cursor: pointer; }
+.card span { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card div { display: flex; gap: 6px; }
+#images button {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 15px;
+  cursor: pointer;
+}
+#images button.primary, #images button.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+#new-image { width: 100%; padding: 14px; }
+#image-name {
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 16px;
+}
+#grid { width: 100%; touch-action: none; border-radius: 8px; border: 1px solid var(--border); }
+#editor .actions { display: flex; gap: 8px; }
