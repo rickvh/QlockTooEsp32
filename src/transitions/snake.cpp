@@ -2,6 +2,7 @@
 #include <algorithm>
 #include "display.h"
 #include "image.h"
+#include "transitions/blend.h"
 
 using namespace qlocktoo;
 
@@ -11,16 +12,6 @@ constexpr float SNAKE_BRIGHTNESS = 0.75f;
 constexpr uint32_t FADE_TO_GREEN_MS = 500;
 constexpr uint32_t FADE_TO_CLOCK_MS = 1000;
 constexpr size_t TAIL_CATCH_UP_STEPS = 2;
-
-float mix(float a, float b, float t) {
-    return a + (b - a) * t;
-}
-
-HsbColor blend(HsbColor a, HsbColor b, float t) {
-    if (b.B == 0.0f) { b.H = a.H; b.S = a.S; }
-    if (a.B == 0.0f) { a.H = b.H; a.S = b.S; }
-    return HsbColor(mix(a.H, b.H, t), mix(a.S, b.S, t), mix(a.B, b.B, t));
-}
 
 constexpr int DIRECTION_X[4] = {1, 0, -1, 0};
 constexpr int DIRECTION_Y[4] = {0, 1, 0, -1};

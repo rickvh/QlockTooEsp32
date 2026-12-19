@@ -21,7 +21,18 @@ struct EffectsConfig {
     uint8_t snakeSpeed = 5;
     bool gravityEnabled = false;
     bool gravityTogether = false;
+    bool gravityReverse = false;
     uint8_t gravitySpeed = 6;
+    bool matrixEnabled = false;
+    uint8_t matrixSpeed = 8;
+    bool wipeEnabled = false;
+    uint8_t wipeSpeed = 8;
+    bool typewriterEnabled = false;
+    uint8_t typewriterSpeed = 10;
+    bool rippleEnabled = false;
+    uint8_t rippleSpeed = 6;
+    bool burnEnabled = false;
+    uint8_t burnSpeed = 4;
 };
 
 typedef struct {

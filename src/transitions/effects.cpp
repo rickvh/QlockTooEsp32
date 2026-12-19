@@ -2,8 +2,12 @@
 #include <string.h>
 #include <vector>
 #include "configservice.h"
+#include "transitions/burn.h"
 #include "transitions/fade.h"
 #include "transitions/gravity.h"
+#include "transitions/matrix.h"
+#include "transitions/sweep.h"
+#include "transitions/typewriter.h"
 #include "transitions/snake.h"
 
 using namespace qlocktoo;
@@ -24,7 +28,22 @@ namespace {
          [](Image &f, Image &t) -> std::unique_ptr<Transition> { return std::unique_ptr<Transition>(new Snake(f, t, ConfigService::EFFECTS.snakeSpeed)); }},
         {"gravity",
          [] { return ConfigService::EFFECTS.gravityEnabled; },
-         [](Image &f, Image &t) -> std::unique_ptr<Transition> { return std::unique_ptr<Transition>(new Gravity(f, t, ConfigService::EFFECTS.gravitySpeed, ConfigService::EFFECTS.gravityTogether)); }},
+         [](Image &f, Image &t) -> std::unique_ptr<Transition> { return std::unique_ptr<Transition>(new Gravity(f, t, ConfigService::EFFECTS.gravitySpeed, ConfigService::EFFECTS.gravityTogether, ConfigService::EFFECTS.gravityReverse)); }},
+        {"matrix",
+         [] { return ConfigService::EFFECTS.matrixEnabled; },
+         [](Image &f, Image &t) -> std::unique_ptr<Transition> { return std::unique_ptr<Transition>(new Matrix(f, t, ConfigService::EFFECTS.matrixSpeed)); }},
+        {"wipe",
+         [] { return ConfigService::EFFECTS.wipeEnabled; },
+         [](Image &f, Image &t) -> std::unique_ptr<Transition> { return std::unique_ptr<Transition>(new Sweep(f, t, ConfigService::EFFECTS.wipeSpeed, Sweep::Kind::WIPE)); }},
+        {"typewriter",
+         [] { return ConfigService::EFFECTS.typewriterEnabled; },
+         [](Image &f, Image &t) -> std::unique_ptr<Transition> { return std::unique_ptr<Transition>(new Typewriter(f, t, ConfigService::EFFECTS.typewriterSpeed)); }},
+        {"ripple",
+         [] { return ConfigService::EFFECTS.rippleEnabled; },
+         [](Image &f, Image &t) -> std::unique_ptr<Transition> { return std::unique_ptr<Transition>(new Sweep(f, t, ConfigService::EFFECTS.rippleSpeed, Sweep::Kind::RIPPLE)); }},
+        {"burn",
+         [] { return ConfigService::EFFECTS.burnEnabled; },
+         [](Image &f, Image &t) -> std::unique_ptr<Transition> { return std::unique_ptr<Transition>(new Burn(f, t, ConfigService::EFFECTS.burnSpeed)); }},
     };
     const int effectCount = sizeof(effects) / sizeof(effects[0]);
 

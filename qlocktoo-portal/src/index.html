@@ -36,7 +36,28 @@
       <div class="effect" data-effect="gravity">
         <label><input type="checkbox" data-field="enabled"> Gravity</label>
         <label class="option"><input type="checkbox" data-field="together"> Alle letters tegelijk</label>
+        <label class="option"><input type="checkbox" data-field="reverse"> Omhoog (reverse)</label>
         <label class="option">Snelheid <input type="range" data-field="speed" min="1" max="20" step="1"><output></output> pixels/sec</label>
+      </div>
+      <div class="effect" data-effect="matrix">
+        <label><input type="checkbox" data-field="enabled"> Matrix</label>
+        <label class="option">Snelheid <input type="range" data-field="speed" min="1" max="20" step="1"><output></output> rijen/sec</label>
+      </div>
+      <div class="effect" data-effect="wipe">
+        <label><input type="checkbox" data-field="enabled"> Wipe</label>
+        <label class="option">Snelheid <input type="range" data-field="speed" min="1" max="20" step="1"><output></output> pixels/sec</label>
+      </div>
+      <div class="effect" data-effect="typewriter">
+        <label><input type="checkbox" data-field="enabled"> Typewriter</label>
+        <label class="option">Snelheid <input type="range" data-field="speed" min="1" max="30" step="1"><output></output> letters/sec</label>
+      </div>
+      <div class="effect" data-effect="ripple">
+        <label><input type="checkbox" data-field="enabled"> Ripple</label>
+        <label class="option">Snelheid <input type="range" data-field="speed" min="1" max="20" step="1"><output></output> pixels/sec</label>
+      </div>
+      <div class="effect" data-effect="burn">
+        <label><input type="checkbox" data-field="enabled"> Burn</label>
+        <label class="option">Snelheid <input type="range" data-field="speed" min="1" max="20" step="1"><output></output> rijen/sec</label>
       </div>
     </details>
     <details>
@@ -73,6 +94,11 @@
       <button data-simulate="fade">Fade</button>
       <button data-simulate="snake">Snake</button>
       <button data-simulate="gravity">Gravity</button>
+      <button data-simulate="matrix">Matrix</button>
+      <button data-simulate="wipe">Wipe</button>
+      <button data-simulate="typewriter">Typewriter</button>
+      <button data-simulate="ripple">Ripple</button>
+      <button data-simulate="burn">Burn</button>
     </div>
   </section>
 </main>

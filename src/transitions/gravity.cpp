@@ -10,8 +10,8 @@ constexpr float WAIT_SECONDS = 3.0f;
 constexpr float STAGGER_SECONDS = 0.15f;
 }
 
-Gravity::Gravity(Image &from, Image &to, uint8_t speed, bool together)
-    : Transition(from, to), speed(speed), together(together) {
+Gravity::Gravity(Image &from, Image &to, uint8_t speed, bool together, bool reverse)
+    : Transition(from, to), speed(speed), together(together), reverse(reverse) {
     outgoing = collectLetters(from, false);
     incoming = collectLetters(to, true);
     for (const auto &letter : outgoing) {
@@ -22,13 +22,14 @@ Gravity::Gravity(Image &from, Image &to, uint8_t speed, bool together)
     }
 }
 
+// Letters live in a space where gravity points down; reversing mirrors that space vertically so letters rise instead.
 // Letters are collected per column from the bottom up, so the letter before a letter in the same column is the one below it.
 // A letter never starts before the one below it, and entering letters leave a row of space, so letters never overlap while falling.
 std::vector<Gravity::Letter> Gravity::collectLetters(Image &image, bool entering) {
     std::vector<Letter> letters;
     for (uint8_t x = 1; x <= Display::WIDTH; x++) {
         for (uint8_t y = 1; y <= Display::HEIGHT; y++) {
-            HsbColor color = image.getColor({x, y});
+            HsbColor color = image.getColor({x, (uint8_t)(reverse ? Display::HEIGHT + 1 - y : y)});
             if (color.B <= 0.0f) continue;
             float originY = entering ? (together ? y + Display::HEIGHT : Display::HEIGHT + 1) : y;
             letters.push_back({{x, y}, color, 0.0f, originY});
@@ -81,7 +82,7 @@ void Gravity::render(float elapsedSeconds) {
     Image frame;
     auto draw = [&](const Letter &letter, float y) {
         long row = lroundf(y);
-        if (row >= 1 && row <= Display::HEIGHT) frame.setColor({letter.target.x, (uint8_t)row}, letter.color);
+        if (row >= 1 && row <= Display::HEIGHT) frame.setColor({letter.target.x, (uint8_t)(reverse ? Display::HEIGHT + 1 - row : row)}, letter.color);
     };
 
     if (state == State::FALLING_OUT) {

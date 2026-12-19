@@ -81,7 +81,7 @@ void Webinterface::begin() {
 
     // Partial updates: keys missing from the body leave the stored value untouched.
     server.on("/api/clock", HTTP_POST, [](AsyncWebServerRequest *request) {}, nullptr, [&](AsyncWebServerRequest *request, uint8_t *data, size_t len, size_t index, size_t total) {
-        StaticJsonDocument<1024> jsonDoc;
+        StaticJsonDocument<2048> jsonDoc;
         if (DeserializationError::Ok == deserializeJson(jsonDoc, data, len)) {
             ESP_LOGI(LOG_TAG, "Updating clock config");
             auto config = &ConfigService::CONFIG.clockConfig;

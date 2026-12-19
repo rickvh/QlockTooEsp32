@@ -23,6 +23,7 @@ class Gravity : public Transition {
         bool done = false;
         float speed;
         bool together;
+        bool reverse;
         uint32_t stateStartMs = 0;
         std::vector<Letter> outgoing;
         std::vector<Letter> incoming;
@@ -34,7 +35,7 @@ class Gravity : public Transition {
         void render(float elapsedSeconds);
 
     public:
-        Gravity(Image &from, Image &to, uint8_t speed, bool together);
+        Gravity(Image &from, Image &to, uint8_t speed, bool together, bool reverse);
         void update() override;
         bool isDone() override { return done; }
 };

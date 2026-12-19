@@ -19,7 +19,7 @@ void ConfigService::saveInternally() {
     Preferences preferences;
     preferences.begin(NVS_NAMESPACE, false);
     preferences.putBytes(NVS_KEY, &CONFIG, sizeof(Config));
-    StaticJsonDocument<512> effects;
+    StaticJsonDocument<1024> effects;
     effectsToJson(effects.to<JsonObject>());
     String effectsJson;
     serializeJson(effects, effectsJson);
@@ -48,13 +48,29 @@ void ConfigService::effectsFromJson(JsonObjectConst json) {
     JsonObjectConst fade = json["fade"];
     JsonObjectConst snake = json["snake"];
     JsonObjectConst gravity = json["gravity"];
+    JsonObjectConst matrix = json["matrix"];
+    JsonObjectConst wipe = json["wipe"];
+    JsonObjectConst typewriter = json["typewriter"];
+    JsonObjectConst ripple = json["ripple"];
+    JsonObjectConst burn = json["burn"];
     EFFECTS.fadeEnabled = fade["enabled"] | EFFECTS.fadeEnabled;
     EFFECTS.fadeDurationSeconds = constrain(fade["duration"] | EFFECTS.fadeDurationSeconds, 0.5f, 10.0f);
     EFFECTS.snakeEnabled = snake["enabled"] | EFFECTS.snakeEnabled;
     EFFECTS.snakeSpeed = constrain(snake["speed"] | (int) EFFECTS.snakeSpeed, 1, 10);
     EFFECTS.gravityEnabled = gravity["enabled"] | EFFECTS.gravityEnabled;
     EFFECTS.gravityTogether = gravity["together"] | EFFECTS.gravityTogether;
+    EFFECTS.gravityReverse = gravity["reverse"] | EFFECTS.gravityReverse;
     EFFECTS.gravitySpeed = constrain(gravity["speed"] | (int) EFFECTS.gravitySpeed, 1, 20);
+    EFFECTS.matrixEnabled = matrix["enabled"] | EFFECTS.matrixEnabled;
+    EFFECTS.matrixSpeed = constrain(matrix["speed"] | (int) EFFECTS.matrixSpeed, 1, 20);
+    EFFECTS.wipeEnabled = wipe["enabled"] | EFFECTS.wipeEnabled;
+    EFFECTS.wipeSpeed = constrain(wipe["speed"] | (int) EFFECTS.wipeSpeed, 1, 20);
+    EFFECTS.typewriterEnabled = typewriter["enabled"] | EFFECTS.typewriterEnabled;
+    EFFECTS.typewriterSpeed = constrain(typewriter["speed"] | (int) EFFECTS.typewriterSpeed, 1, 30);
+    EFFECTS.rippleEnabled = ripple["enabled"] | EFFECTS.rippleEnabled;
+    EFFECTS.rippleSpeed = constrain(ripple["speed"] | (int) EFFECTS.rippleSpeed, 1, 20);
+    EFFECTS.burnEnabled = burn["enabled"] | EFFECTS.burnEnabled;
+    EFFECTS.burnSpeed = constrain(burn["speed"] | (int) EFFECTS.burnSpeed, 1, 20);
 }
 
 void ConfigService::effectsToJson(JsonObject json) {
@@ -67,7 +83,23 @@ void ConfigService::effectsToJson(JsonObject json) {
     JsonObject gravity = json.createNestedObject("gravity");
     gravity["enabled"] = EFFECTS.gravityEnabled;
     gravity["together"] = EFFECTS.gravityTogether;
+    gravity["reverse"] = EFFECTS.gravityReverse;
     gravity["speed"] = EFFECTS.gravitySpeed;
+    JsonObject matrix = json.createNestedObject("matrix");
+    matrix["enabled"] = EFFECTS.matrixEnabled;
+    matrix["speed"] = EFFECTS.matrixSpeed;
+    JsonObject wipe = json.createNestedObject("wipe");
+    wipe["enabled"] = EFFECTS.wipeEnabled;
+    wipe["speed"] = EFFECTS.wipeSpeed;
+    JsonObject typewriter = json.createNestedObject("typewriter");
+    typewriter["enabled"] = EFFECTS.typewriterEnabled;
+    typewriter["speed"] = EFFECTS.typewriterSpeed;
+    JsonObject ripple = json.createNestedObject("ripple");
+    ripple["enabled"] = EFFECTS.rippleEnabled;
+    ripple["speed"] = EFFECTS.rippleSpeed;
+    JsonObject burn = json.createNestedObject("burn");
+    burn["enabled"] = EFFECTS.burnEnabled;
+    burn["speed"] = EFFECTS.burnSpeed;
 }
 
 static void loadEffectsFromNvs() {
@@ -75,7 +107,7 @@ static void loadEffectsFromNvs() {
     preferences.begin(NVS_NAMESPACE, true);
     String effectsJson = preferences.getString(NVS_KEY_EFFECTS, "");
     preferences.end();
-    StaticJsonDocument<512> effects;
+    StaticJsonDocument<1024> effects;
     if (effectsJson.length() > 0 && deserializeJson(effects, effectsJson) == DeserializationError::Ok) {
         ConfigService::effectsFromJson(effects.as<JsonObjectConst>());
     }
@@ -101,6 +133,6 @@ void ConfigService::printConfig() {
     ESP_LOGI(LOG_TAG, "AP password: %s", (char*) CONFIG.networkConfig.password);
     ESP_LOGI(LOG_TAG, "Clock color ItIs (H, S, B): %f, %f, %f", CONFIG.clockConfig.colorItIs.H, CONFIG.clockConfig.colorItIs.S, CONFIG.clockConfig.colorItIs.B);
     ESP_LOGI(LOG_TAG, "Clock color Words (H, S, B): %f, %f, %f", CONFIG.clockConfig.colorWords.H, CONFIG.clockConfig.colorWords.S, CONFIG.clockConfig.colorWords.B);
-    ESP_LOGI(LOG_TAG, "Effects: fade %d (duration %.1fs), snake %d (speed %u), gravity %d (together %d, speed %u)", EFFECTS.fadeEnabled, EFFECTS.fadeDurationSeconds, EFFECTS.snakeEnabled, EFFECTS.snakeSpeed, EFFECTS.gravityEnabled, EFFECTS.gravityTogether, EFFECTS.gravitySpeed);
+    ESP_LOGI(LOG_TAG, "Effects enabled: fade %d, snake %d, gravity %d, matrix %d, wipe %d, typewriter %d, ripple %d, burn %d", EFFECTS.fadeEnabled, EFFECTS.snakeEnabled, EFFECTS.gravityEnabled, EFFECTS.matrixEnabled, EFFECTS.wipeEnabled, EFFECTS.typewriterEnabled, EFFECTS.rippleEnabled, EFFECTS.burnEnabled);
     ESP_LOGI(LOG_TAG, "Clock color Hour (H, S, B): %f, %f, %f", CONFIG.clockConfig.colorHour.H, CONFIG.clockConfig.colorHour.S, CONFIG.clockConfig.colorHour.B);
 }
