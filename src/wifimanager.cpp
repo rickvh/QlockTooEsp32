@@ -24,23 +24,30 @@ void WifiManager::connectToWifi() {
     NetworkConfig* config = &ConfigService::CONFIG.networkConfig;
     ESP_LOGI(LOG_TAG, "Connecting to previously stored Wifi-network: %s", (char*) config->ssid);
     reconnectCount = 0;
+    apActive = false;
+    if (strlen((char*) config->ssid) == 0 || strlen((char*) config->password) == 0) {
+        ESP_LOGI(LOG_TAG, "No Wifi credentials stored");
+        startAP();
+        return;
+    }
     WiFi.mode(WIFI_MODE_STA);
     WiFi.enableSTA(true);
-    if (WiFi.begin((char*) config->ssid, (char*) config->password) == WL_CONNECT_FAILED) {
-        startAP();
-    };
+    WiFi.begin((char*) config->ssid, (char*) config->password);
 }
 
 void WifiManager::startAP() {
     ESP_LOGI(LOG_TAG, "Starting AP");
-    WiFi.mode(WIFI_MODE_AP);
+    apActive = true;
+    NetworkConfig* config = &ConfigService::CONFIG.networkConfig;
+    bool hasCredentials = strlen((char*) config->ssid) > 0 && strlen((char*) config->password) > 0;
+    WiFi.mode(hasCredentials ? WIFI_MODE_APSTA : WIFI_MODE_AP); // APSTA keeps retrying the router
     delay(5000); // delay for stability  
     WiFi.enableAP(true);
     const IPAddress ip(192, 168, 1, 1);
     const IPAddress subnet(255, 255, 255, 0);
     WiFi.softAPConfig(ip, ip, subnet);
     WiFi.softAP(AP_SSID, AP_PASSWORD);
-    showWifiAnimation();
+    showSetupRequired();
 }
 
 void WifiManager::updateConfig(NetworkConfig &config) {
@@ -67,9 +74,14 @@ void WifiManager::WiFiEvent(arduino_event_id_t event, arduino_event_info_t info)
             ESP_LOGI(LOG_TAG, "STA Disconnected: %u", info.wifi_sta_disconnected.reason);
             ConfigService::connectedToWifi = false;
             reconnectCount++;
+            if (!apActive && reconnectCount > MAX_RECONNECTS) {
+                startAP();
+            }
             ESP_LOGI(LOG_TAG, "Retry (%u)", reconnectCount);
             WiFi.reconnect();
-            showWifiAnimation();
+            if (!apActive) {
+                showWifiAnimation();
+            }
             break;
         case ARDUINO_EVENT_WIFI_STA_CONNECTED:
             ESP_LOGI(LOG_TAG, "STA Connected");
@@ -81,6 +93,7 @@ void WifiManager::WiFiEvent(arduino_event_id_t event, arduino_event_info_t info)
             break;
         case ARDUINO_EVENT_WIFI_STA_GOT_IP:
             ESP_LOGI(LOG_TAG, "STA Got IP: %s", WiFi.localIP().toString());
+            apActive = false;
             WiFi.enableAP(false);
             showClock();
             break;
