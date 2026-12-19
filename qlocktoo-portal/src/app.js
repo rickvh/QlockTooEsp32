@@ -111,11 +111,15 @@ ambientPanel.addEventListener("change", () => saveClock({ ambient: ambientPayloa
 const optionsPanel = document.getElementById("options");
 
 function optionsPayload() {
-  return Object.fromEntries([...optionsPanel.querySelectorAll("[data-option]")].map((input) => [input.dataset.option, input.checked]));
+  return Object.fromEntries([...optionsPanel.querySelectorAll("[data-option]")].map((input) => [input.dataset.option, input.type === "number" ? Number(input.value) : input.checked]));
 }
 
 function showOptions(options) {
-  for (const input of optionsPanel.querySelectorAll("[data-option]")) input.checked = options?.[input.dataset.option] ?? input.checked;
+  for (const input of optionsPanel.querySelectorAll("[data-option]")) {
+    const value = options?.[input.dataset.option];
+    if (input.type === "number") input.value = value ?? input.value;
+    else input.checked = value ?? input.checked;
+  }
 }
 
 optionsPanel.addEventListener("change", () => saveClock({ options: optionsPayload() }));

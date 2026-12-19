@@ -178,10 +178,18 @@ void ConfigService::ambientToJson(JsonObject json) {
 
 void ConfigService::optionsFromJson(JsonObjectConst json) {
     OPTIONS.newYearCountdown = json["newYearCountdown"] | OPTIONS.newYearCountdown;
+    OPTIONS.showMinutes = json["showMinutes"] | OPTIONS.showMinutes;
+    OPTIONS.dimAtNight = json["dimAtNight"] | OPTIONS.dimAtNight;
+    OPTIONS.dimFromHour = constrain(json["dimFromHour"] | (int) OPTIONS.dimFromHour, 0, 23);
+    OPTIONS.dimToHour = constrain(json["dimToHour"] | (int) OPTIONS.dimToHour, 0, 23);
 }
 
 void ConfigService::optionsToJson(JsonObject json) {
     json["newYearCountdown"] = OPTIONS.newYearCountdown;
+    json["showMinutes"] = OPTIONS.showMinutes;
+    json["dimAtNight"] = OPTIONS.dimAtNight;
+    json["dimFromHour"] = OPTIONS.dimFromHour;
+    json["dimToHour"] = OPTIONS.dimToHour;
 }
 
 static void loadOptionsFromNvs() {

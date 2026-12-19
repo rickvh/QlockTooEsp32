@@ -90,9 +90,10 @@
     </details>
     <details id="options">
       <summary>Opties</summary>
-      <label><input type="checkbox"> Toon minuten</label>
-      <label><input type="checkbox"> Dim wanneer donker</label>
-      <label><input type="checkbox" data-option="newYearCountdown"> Aftellen nieuwjaar</label>
+      <label><input type="checkbox" data-option="showMinutes"> Toon minuten</label>
+      <label><input type="checkbox" data-option="dimAtNight"> Dim wanneer donker</label>
+      <label class="option">Van <input type="number" data-option="dimFromHour" min="0" max="23" step="1"> tot <input type="number" data-option="dimToHour" min="0" max="23" step="1"> uur</label>
+      <label><input type="checkbox" data-option="newYearCountdown"> Aftellen nieuwjaar (laatste minuut)</label>
     </details>
   </section>
 

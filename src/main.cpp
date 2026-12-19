@@ -147,7 +147,24 @@ void setup() {
 
   // Start tasks
   xTaskCreatePinnedToCore(runOtaTask, "OTA", 8192, NULL, 2, &otaTask, 1);
-  xTaskCreatePinnedToCore(runAppTask, "App", 8192, NULL, 1, &currentAppTask, 0);
+  xTaskCreatePinnedToCore(runAppTask, "App", 16384, NULL, 1, &currentAppTask, 0);
+}
+
+constexpr float DIM_FACTOR = 0.05f;
+
+void updateDimming() {
+  const OptionsConfig &options = ConfigService::OPTIONS;
+  struct tm now;
+  bool dim = false;
+  if (options.dimAtNight && getLocalTime(&now, 0)) {
+    uint8_t from = options.dimFromHour, to = options.dimToHour;
+    if (from < to) {
+      dim = now.tm_hour >= from && now.tm_hour < to;
+    } else if (from > to) {
+      dim = now.tm_hour >= from || now.tm_hour < to;
+    }
+  }
+  Display::setDimFactor(dim ? DIM_FACTOR : 1.0f);
 }
 
 // Starts the countdown at 31 december 23:59 local time, whichever of the normal modes is running.
@@ -179,6 +196,7 @@ void startNewYearCountdownIfDue() {
 void loop() {
   delay(300);
   startNewYearCountdownIfDue();
+  updateDimming();
 
   NetworkConfig networkConfig;
   if (xQueueReceive(xWifiConfigChangedQueue, &networkConfig, 0) == pdTRUE) {

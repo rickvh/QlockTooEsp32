@@ -58,6 +58,10 @@ struct AmbientConfig {
 
 struct OptionsConfig {
     bool newYearCountdown = false;
+    bool showMinutes = true;
+    bool dimAtNight = false;
+    uint8_t dimFromHour = 22;
+    uint8_t dimToHour = 7;
 };
 
 typedef struct {

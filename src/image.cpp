@@ -8,6 +8,7 @@ namespace qlocktoo {
 
 // TODO: dit moet in de algehele config staan
 const float BRIGHTNESS = 0.75f;
+const float WIFI_BRIGHTNESS = 0.1f;
 
 Image::Image() {
     fill(HsbColor(0.0f, 1.0f, 0.0f));
@@ -36,6 +37,7 @@ Image::Image(Preset preset) {
             break;
         case Preset::Wifi1:
             color.H = 0.47f;
+            color.B = WIFI_BRIGHTNESS;
 
             for (uint8_t y = 0; y < HEIGHT; y++) {
                 for (uint8_t x = 0; x < WIDTH; x++) {
@@ -51,6 +53,7 @@ Image::Image(Preset preset) {
             break;
         case Preset::Wifi2:
             color.H = 0.47f;
+            color.B = WIFI_BRIGHTNESS;
 
             for (uint8_t y = 0; y < HEIGHT; y++) {
                 for (uint8_t x = 0; x < WIDTH; x++) {
@@ -66,6 +69,7 @@ Image::Image(Preset preset) {
             break;
         case Preset::Wifi3:
             color.H = 0.47f;
+            color.B = WIFI_BRIGHTNESS;
 
             for (uint8_t y = 0; y < HEIGHT; y++) {
                 for (uint8_t x = 0; x < WIDTH; x++) {

@@ -95,6 +95,7 @@ details > label:last-child { padding-bottom: 16px; }
 .options-panel .option input { flex: 1; accent-color: var(--accent); }
 .options-panel .option input[type=checkbox] { flex: none; }
 .options-panel .option output { min-width: 2ch; text-align: right; }
+input[type=number] { width: 60px; padding: 6px; }
 input[type=checkbox], input[type=radio] { width: 18px; height: 18px; accent-color: var(--accent); }
 
 form { padding: 4px 0; }

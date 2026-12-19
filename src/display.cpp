@@ -43,6 +43,7 @@ namespace qlocktoo {
     
     NeoPixelBus<COLOR_FEATURE, NEOPIXEL_METHOD> Display::realDisplay(LEDS_IN_LEDSTRIP, LEDSTRIP_PIN);
     bool Display::initialized = false;
+    float Display::dimFactor = 1.0f;
 
     void Display::begin() {
         if (!initialized) {
@@ -75,12 +76,12 @@ namespace qlocktoo {
     void Display::drawPixel(int16_t index, NeoGrbwFeature::ColorObject c) {
 #ifdef BOARD_WS2811
         realDisplay.SetPixelColor(index, RgbColor(
-            max(c.R, c.W) / 4,
-            max(c.G, c.W) / 4,
-            max(c.B, c.W) / 4
+            max(c.R, c.W) / 4 * dimFactor,
+            max(c.G, c.W) / 4 * dimFactor,
+            max(c.B, c.W) / 4 * dimFactor
         ));
 #else
-        realDisplay.SetPixelColor(index, c);
+        realDisplay.SetPixelColor(index, RgbwColor(c.R * dimFactor, c.G * dimFactor, c.B * dimFactor, c.W * dimFactor));
 #endif
     }
 

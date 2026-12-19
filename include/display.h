@@ -26,6 +26,7 @@ class Display {
     const static uint8_t MINUTE_4_PIN = 22;
     #endif
     static bool initialized;
+    static float dimFactor;
     static NeoPixelBus<COLOR_FEATURE, NEOPIXEL_METHOD> realDisplay;
     static void drawPixel(int16_t index, NeoGrbwFeature::ColorObject);
 
@@ -33,6 +34,7 @@ class Display {
     const static uint8_t WIDTH = 11;
     const static uint8_t HEIGHT = 10;
     static void begin();
+    static void setDimFactor(float factor) { dimFactor = factor; }
     static uint8_t setbrightness(uint8_t brightness) { return brightness; }; // TODO
     static uint8_t getbrightness() { return 20; }; // TODO
     static void clear() { realDisplay.ClearTo(HsbColor(0.0f, 1.0f, 0.0f)); };

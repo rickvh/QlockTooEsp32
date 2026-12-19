@@ -5,7 +5,7 @@
 namespace qlocktoo {
     class Transition {
         protected:
-            Transition(Image from, Image to) : from(from), to(to) {};
+            Transition(const Image &from, const Image &to) : from(from), to(to) {};
             Image from;
             Image to;
         
