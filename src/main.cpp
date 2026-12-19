@@ -20,6 +20,10 @@
 #include "webinterface.h"
 #include "apps/ledtest.h"
 #include "apps/swirl.h"
+#include "apps/matrixrain.h"
+#include "apps/fireworks.h"
+#include "apps/plasma.h"
+#include "apps/pong.h"
 #include "apps/clock.h"
 #include "apps/countdown.h"
 #include "configservice.h"
@@ -152,6 +156,10 @@ void startNewYearCountdownIfDue() {
   switch (currentMode) {
     case Mode::Clock:
     case Mode::Swirl:
+    case Mode::MatrixRain:
+    case Mode::Fireworks:
+    case Mode::Plasma:
+    case Mode::Pong:
     case Mode::Ledtest:
     case Mode::Image:
       break;
@@ -245,6 +253,18 @@ void changeMode(qlocktoo::Mode mode) {
       break;
     case Mode::Countdown:
       currentApp = new Countdown();
+      break;
+    case Mode::MatrixRain:
+      currentApp = new MatrixRain();
+      break;
+    case Mode::Fireworks:
+      currentApp = new Fireworks();
+      break;
+    case Mode::Plasma:
+      currentApp = new Plasma();
+      break;
+    case Mode::Pong:
+      currentApp = new Pong();
       break;
     default:
       return;

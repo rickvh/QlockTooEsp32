@@ -238,6 +238,14 @@ void Webinterface::begin() {
             newMode = Mode::Clock;
         } else if (mode.equals("swirl")) {
             newMode = Mode::Swirl;
+        } else if (mode.equals("matrix")) {
+            newMode = Mode::MatrixRain;
+        } else if (mode.equals("fireworks")) {
+            newMode = Mode::Fireworks;
+        } else if (mode.equals("plasma")) {
+            newMode = Mode::Plasma;
+        } else if (mode.equals("pong")) {
+            newMode = Mode::Pong;
         } else if (mode.equals("ledtest")) {
             newMode = Mode::Ledtest;
         } else if (mode.equals("countdown")) {

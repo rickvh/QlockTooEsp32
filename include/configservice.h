@@ -33,6 +33,8 @@ struct EffectsConfig {
     uint8_t rippleSpeed = 6;
     bool burnEnabled = false;
     uint8_t burnSpeed = 4;
+    bool scrambleEnabled = false;
+    uint8_t scrambleSpeed = 20;
     static constexpr uint8_t MAX_IMAGE_IDS = 32;
     static constexpr uint8_t IMAGE_ID_SIZE = 17;
     bool imageEnabled = false;

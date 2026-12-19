@@ -60,6 +60,10 @@
         <label><input type="checkbox" data-field="enabled"> Burn</label>
         <label class="option">Snelheid <input type="range" data-field="speed" min="1" max="20" step="1"><output></output> rijen/sec</label>
       </div>
+      <div class="effect" data-effect="scramble">
+        <label><input type="checkbox" data-field="enabled"> Scramble</label>
+        <label class="option">Snelheid <input type="range" data-field="speed" min="1" max="60" step="1"><output></output> letters/sec</label>
+      </div>
       <div class="effect" data-effect="image">
         <label><input type="checkbox" data-field="enabled"> Plaatje</label>
         <label class="option">Duur <input type="range" data-field="duration" min="10" max="60" step="1"><output></output> s</label>
@@ -115,6 +119,10 @@
     <h1>Fun</h1>
     <div class="choices">
       <button data-mode="swirl">Swirl</button>
+      <button data-mode="matrix">Matrix</button>
+      <button data-mode="fireworks">Fireworks</button>
+      <button data-mode="plasma">Plasma</button>
+      <button data-mode="pong">Pong</button>
     </div>
   </section>
 
@@ -141,6 +149,7 @@
       <button data-simulate="typewriter">Typewriter</button>
       <button data-simulate="ripple">Ripple</button>
       <button data-simulate="burn">Burn</button>
+      <button data-simulate="scramble">Scramble</button>
       <button data-simulate="image">Image</button>
     </div>
   </section>

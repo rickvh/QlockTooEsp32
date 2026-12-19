@@ -8,6 +8,7 @@
 #include "transitions/gravity.h"
 #include "transitions/imageshow.h"
 #include "transitions/matrix.h"
+#include "transitions/scramble.h"
 #include "transitions/sweep.h"
 #include "transitions/typewriter.h"
 #include "transitions/snake.h"
@@ -61,6 +62,9 @@ namespace {
         {"burn",
          [] { return ConfigService::EFFECTS.burnEnabled; },
          [](Image &f, Image &t) -> std::unique_ptr<Transition> { return std::unique_ptr<Transition>(new Burn(f, t, ConfigService::EFFECTS.burnSpeed)); }},
+        {"scramble",
+         [] { return ConfigService::EFFECTS.scrambleEnabled; },
+         [](Image &f, Image &t) -> std::unique_ptr<Transition> { return std::unique_ptr<Transition>(new Scramble(f, t, ConfigService::EFFECTS.scrambleSpeed)); }},
         {"image",
          [] { return ConfigService::EFFECTS.imageEnabled && ConfigService::EFFECTS.imageCount > 0; },
          createImageShow},

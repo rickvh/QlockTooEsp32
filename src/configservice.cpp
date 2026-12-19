@@ -75,6 +75,7 @@ void ConfigService::effectsFromJson(JsonObjectConst json) {
     JsonObjectConst typewriter = json["typewriter"];
     JsonObjectConst ripple = json["ripple"];
     JsonObjectConst burn = json["burn"];
+    JsonObjectConst scramble = json["scramble"];
     JsonObjectConst image = json["image"];
     EFFECTS.fadeEnabled = fade["enabled"] | EFFECTS.fadeEnabled;
     EFFECTS.fadeDurationSeconds = constrain(fade["duration"] | EFFECTS.fadeDurationSeconds, 0.5f, 10.0f);
@@ -94,6 +95,8 @@ void ConfigService::effectsFromJson(JsonObjectConst json) {
     EFFECTS.rippleSpeed = constrain(ripple["speed"] | (int) EFFECTS.rippleSpeed, 1, 20);
     EFFECTS.burnEnabled = burn["enabled"] | EFFECTS.burnEnabled;
     EFFECTS.burnSpeed = constrain(burn["speed"] | (int) EFFECTS.burnSpeed, 1, 20);
+    EFFECTS.scrambleEnabled = scramble["enabled"] | EFFECTS.scrambleEnabled;
+    EFFECTS.scrambleSpeed = constrain(scramble["speed"] | (int) EFFECTS.scrambleSpeed, 1, 60);
     EFFECTS.imageEnabled = image["enabled"] | EFFECTS.imageEnabled;
     EFFECTS.imageSeconds = constrain(image["duration"] | (int) EFFECTS.imageSeconds, 10, 60);
     JsonArrayConst ids = image["ids"];
@@ -134,6 +137,9 @@ void ConfigService::effectsToJson(JsonObject json) {
     JsonObject burn = json.createNestedObject("burn");
     burn["enabled"] = EFFECTS.burnEnabled;
     burn["speed"] = EFFECTS.burnSpeed;
+    JsonObject scramble = json.createNestedObject("scramble");
+    scramble["enabled"] = EFFECTS.scrambleEnabled;
+    scramble["speed"] = EFFECTS.scrambleSpeed;
     JsonObject image = json.createNestedObject("image");
     image["enabled"] = EFFECTS.imageEnabled;
     image["duration"] = EFFECTS.imageSeconds;
@@ -233,6 +239,6 @@ void ConfigService::printConfig() {
     ESP_LOGI(LOG_TAG, "AP password: %s", (char*) CONFIG.networkConfig.password);
     ESP_LOGI(LOG_TAG, "Clock color ItIs (H, S, B): %f, %f, %f", CONFIG.clockConfig.colorItIs.H, CONFIG.clockConfig.colorItIs.S, CONFIG.clockConfig.colorItIs.B);
     ESP_LOGI(LOG_TAG, "Clock color Words (H, S, B): %f, %f, %f", CONFIG.clockConfig.colorWords.H, CONFIG.clockConfig.colorWords.S, CONFIG.clockConfig.colorWords.B);
-    ESP_LOGI(LOG_TAG, "Effects enabled: fade %d, snake %d, gravity %d, matrix %d, wipe %d, typewriter %d, ripple %d, burn %d, image %d", EFFECTS.fadeEnabled, EFFECTS.snakeEnabled, EFFECTS.gravityEnabled, EFFECTS.matrixEnabled, EFFECTS.wipeEnabled, EFFECTS.typewriterEnabled, EFFECTS.rippleEnabled, EFFECTS.burnEnabled, EFFECTS.imageEnabled);
+    ESP_LOGI(LOG_TAG, "Effects enabled: fade %d, snake %d, gravity %d, matrix %d, wipe %d, typewriter %d, ripple %d, burn %d, scramble %d, image %d", EFFECTS.fadeEnabled, EFFECTS.snakeEnabled, EFFECTS.gravityEnabled, EFFECTS.matrixEnabled, EFFECTS.wipeEnabled, EFFECTS.typewriterEnabled, EFFECTS.rippleEnabled, EFFECTS.burnEnabled, EFFECTS.scrambleEnabled, EFFECTS.imageEnabled);
     ESP_LOGI(LOG_TAG, "Clock color Hour (H, S, B): %f, %f, %f", CONFIG.clockConfig.colorHour.H, CONFIG.clockConfig.colorHour.S, CONFIG.clockConfig.colorHour.B);
 }

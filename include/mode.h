@@ -10,6 +10,10 @@ enum class Mode {
     Swirl,
     Ledtest,
     Countdown,
+    MatrixRain,
+    Fireworks,
+    Plasma,
+    Pong,
     Image,
     Error
 };
@@ -17,7 +21,8 @@ enum class Mode {
 static const char *mode_str[] =
     { 
         "WifiConnecting", "WifiSetupRequired", "OTAinProgress", "Clock",
-        "Swirl", "Ledtest", "Countdown", "Image", "Error"
+        "Swirl", "Ledtest", "Countdown",
+        "MatrixRain", "Fireworks", "Plasma", "Pong", "Image", "Error"
     };
 
 const char *modeToString(Mode mode);
