@@ -60,7 +60,7 @@ void Fireworks::loop() {
             rockets.erase(rockets.begin() + i);
             continue;
         }
-        frame.setColor({(uint8_t)lroundf(rocket.x), (uint8_t)std::max(1L, lroundf(rocket.y))}, HsbColor(0.1f, 0.3f, 0.8f));
+        frame.setColor({(uint8_t)lroundf(rocket.x), (uint8_t)std::max(1L, lroundf(rocket.y))}, HsbColor(0.1f, 0.3f, 0.3f));
         i++;
     }
 
@@ -80,10 +80,10 @@ void Fireworks::loop() {
         i++;
         if (x < 1 || x > Display::WIDTH || y > Display::HEIGHT) continue;
 
-        float fade = 1.0f - spark.age / spark.life;
+        float fade = 0.3f - spark.age / spark.life;
         Coordinate cell = {(uint8_t)x, (uint8_t)y};
         if (frame.getColor(cell).B < fade) {
-            frame.setColor(cell, HsbColor(spark.hue - floorf(spark.hue), 1.0f - 0.5f * (1.0f - fade), fade));
+            frame.setColor(cell, HsbColor(spark.hue - floorf(spark.hue), 1.0f - 0.5f * (0.6f - fade), fade));
         }
     }
 
