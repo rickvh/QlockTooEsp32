@@ -31,7 +31,7 @@ void Webinterface::begin() {
         ESP_LOGI(LOG_TAG, "Current clock config requested");
         auto config = &ConfigService::CONFIG.clockConfig;
         
-        StaticJsonDocument<768> jsonDoc;
+        StaticJsonDocument<1024> jsonDoc;
         auto colorItIs = jsonDoc.createNestedObject("colorItIs");
         auto colorWords = jsonDoc.createNestedObject("colorWords");
         auto colorHour = jsonDoc.createNestedObject("colorHour");
@@ -81,7 +81,7 @@ void Webinterface::begin() {
 
     // Partial updates: keys missing from the body leave the stored value untouched.
     server.on("/api/clock", HTTP_POST, [](AsyncWebServerRequest *request) {}, nullptr, [&](AsyncWebServerRequest *request, uint8_t *data, size_t len, size_t index, size_t total) {
-        StaticJsonDocument<768> jsonDoc;
+        StaticJsonDocument<1024> jsonDoc;
         if (DeserializationError::Ok == deserializeJson(jsonDoc, data, len)) {
             ESP_LOGI(LOG_TAG, "Updating clock config");
             auto config = &ConfigService::CONFIG.clockConfig;

@@ -3,6 +3,7 @@
 #include <vector>
 #include "configservice.h"
 #include "transitions/fade.h"
+#include "transitions/gravity.h"
 #include "transitions/snake.h"
 
 using namespace qlocktoo;
@@ -21,6 +22,9 @@ namespace {
         {"snake",
          [] { return ConfigService::EFFECTS.snakeEnabled; },
          [](Image &f, Image &t) -> std::unique_ptr<Transition> { return std::unique_ptr<Transition>(new Snake(f, t, ConfigService::EFFECTS.snakeSpeed)); }},
+        {"gravity",
+         [] { return ConfigService::EFFECTS.gravityEnabled; },
+         [](Image &f, Image &t) -> std::unique_ptr<Transition> { return std::unique_ptr<Transition>(new Gravity(f, t, ConfigService::EFFECTS.gravitySpeed, ConfigService::EFFECTS.gravityTogether)); }},
     };
     const int effectCount = sizeof(effects) / sizeof(effects[0]);
 

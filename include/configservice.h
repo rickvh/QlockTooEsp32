@@ -19,6 +19,9 @@ struct EffectsConfig {
     float fadeDurationSeconds = 2.0f;
     bool snakeEnabled = false;
     uint8_t snakeSpeed = 5;
+    bool gravityEnabled = false;
+    bool gravityTogether = false;
+    uint8_t gravitySpeed = 6;
 };
 
 typedef struct {

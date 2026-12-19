@@ -33,6 +33,11 @@
         <label><input type="checkbox" data-field="enabled"> Snake</label>
         <label class="option">Snelheid <input type="range" data-field="speed" min="1" max="10" step="1"><output></output> stappen/sec</label>
       </div>
+      <div class="effect" data-effect="gravity">
+        <label><input type="checkbox" data-field="enabled"> Gravity</label>
+        <label class="option"><input type="checkbox" data-field="together"> Alle letters tegelijk</label>
+        <label class="option">Snelheid <input type="range" data-field="speed" min="1" max="20" step="1"><output></output> pixels/sec</label>
+      </div>
     </details>
     <details>
       <summary>Opties</summary>
@@ -67,6 +72,7 @@
     <div class="choices">
       <button data-simulate="fade">Fade</button>
       <button data-simulate="snake">Snake</button>
+      <button data-simulate="gravity">Gravity</button>
     </div>
   </section>
 </main>
