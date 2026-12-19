@@ -90,13 +90,7 @@ void Countdown::showNumber(int number) {
 void Countdown::finish() {
     finished = true;
     ESP_LOGI(LOG_TAG, "Countdown finished");
-    AmbientConfig &ambient = ConfigService::AMBIENT;
-    ambient.mode = AmbientMode::TWINKLE;
-    ambient.twinkleIntensity = 10;
-    ambient.twinkleSpeed = 10;
-    ambient.twinkleBrightness = 10;
-    ConfigService::saveEventually();
 
-    Mode clock = Mode::Clock;
-    xQueueOverwrite(xChangeAppQueue, &clock);
+    Mode fireworks = Mode::Fireworks;
+    xQueueOverwrite(xChangeAppQueue, &fireworks);
 }

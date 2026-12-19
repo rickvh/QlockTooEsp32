@@ -244,7 +244,6 @@ void ConfigService::init() {
 void ConfigService::printConfig() {
     ESP_LOGI(LOG_TAG, "Hostname: %s", (char*) CONFIG.networkConfig.hostname);
     ESP_LOGI(LOG_TAG, "AP SSID: %s", (char*) CONFIG.networkConfig.ssid);
-    ESP_LOGI(LOG_TAG, "AP password: %s", (char*) CONFIG.networkConfig.password);
     ESP_LOGI(LOG_TAG, "Clock color ItIs (H, S, B): %f, %f, %f", CONFIG.clockConfig.colorItIs.H, CONFIG.clockConfig.colorItIs.S, CONFIG.clockConfig.colorItIs.B);
     ESP_LOGI(LOG_TAG, "Clock color Words (H, S, B): %f, %f, %f", CONFIG.clockConfig.colorWords.H, CONFIG.clockConfig.colorWords.S, CONFIG.clockConfig.colorWords.B);
     ESP_LOGI(LOG_TAG, "Effects enabled: fade %d, snake %d, gravity %d, matrix %d, wipe %d, typewriter %d, ripple %d, burn %d, scramble %d, image %d", EFFECTS.fadeEnabled, EFFECTS.snakeEnabled, EFFECTS.gravityEnabled, EFFECTS.matrixEnabled, EFFECTS.wipeEnabled, EFFECTS.typewriterEnabled, EFFECTS.rippleEnabled, EFFECTS.burnEnabled, EFFECTS.scrambleEnabled, EFFECTS.imageEnabled);

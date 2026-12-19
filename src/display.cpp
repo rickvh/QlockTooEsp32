@@ -81,7 +81,9 @@ namespace qlocktoo {
             max(c.B, c.W) / 4 * dimFactor
         ));
 #else
-        realDisplay.SetPixelColor(index, RgbwColor(c.R * dimFactor, c.G * dimFactor, c.B * dimFactor, c.W * dimFactor));
+        uint8_t r = c.R / 4 * dimFactor, g = c.G / 4 * dimFactor, b = c.B / 4 * dimFactor;
+        uint8_t w = min(r, min(g, b));
+        realDisplay.SetPixelColor(index, RgbwColor(r - w, g - w, b - w, max<uint8_t>(w, c.W / 4 * dimFactor)));
 #endif
     }
 

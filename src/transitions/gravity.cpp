@@ -1,12 +1,10 @@
 #include "transitions/gravity.h"
 #include <algorithm>
 #include <numeric>
-#include <math.h>
 
 using namespace qlocktoo;
 
 namespace {
-constexpr float WAIT_SECONDS = 3.0f;
 constexpr float STAGGER_SECONDS = 0.15f;
 }
 
@@ -59,11 +57,7 @@ void Gravity::update() {
     float elapsed = (millis() - stateStartMs) / 1000.0f;
 
     if (state == State::FALLING_OUT && elapsed >= outgoingSeconds) {
-        enterState(State::WAITING);
-        elapsed = 0;
-    }
-    if (state == State::WAITING && elapsed >= WAIT_SECONDS) {
-        enterState(State::FALLING_IN);
+        enterState(State::FALLING_OUT);
         elapsed = 0;
     }
     if (state == State::FALLING_IN && elapsed >= incomingSeconds) {

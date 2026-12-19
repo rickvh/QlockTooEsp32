@@ -8,7 +8,7 @@
 namespace qlocktoo {
 class Gravity : public Transition {
     private:
-        enum class State { FALLING_OUT, WAITING, FALLING_IN };
+        enum class State { FALLING_OUT, FALLING_IN };
 
         struct Letter {
             Coordinate target;

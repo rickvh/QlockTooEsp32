@@ -63,7 +63,7 @@ void Ambient::applySnow(Image &image, float elapsedSeconds, const AmbientConfig 
         long column = ((lroundf(flake.x) % Display::WIDTH) + Display::WIDTH) % Display::WIDTH;
         if (row < 1 || row > Display::HEIGHT) continue;
         Coordinate cell = {(uint8_t)(column + 1), (uint8_t)row};
-        if (image.getColor(cell).B == 0.0f) image.setColor(cell, HsbColor(0.0f, 0.0f, config.snowBrightness * BRIGHTNESS_PER_LEVEL));
+        image.setColor(cell, HsbColor(0.0f, 0.0f, config.snowBrightness * BRIGHTNESS_PER_LEVEL));
     }
 }
 
