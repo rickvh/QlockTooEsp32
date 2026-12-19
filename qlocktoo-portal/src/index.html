@@ -23,8 +23,8 @@
     <details data-color="colorItIs"><summary>Het is</summary></details>
     <details data-color="colorWords"><summary>Vijf/tien/kwart/voor/over/half</summary></details>
     <details data-color="colorHour"><summary>Uur van de dag</summary></details>
-    <details id="effects">
-      <summary>Effects</summary>
+    <details id="effects" class="options-panel">
+      <summary>Overgangen</summary>
       <div class="effect" data-effect="fade">
         <label><input type="checkbox" data-field="enabled"> Fade</label>
         <label class="option">Vertraging <input type="range" data-field="duration" min="0.5" max="10" step="0.5"><output></output> s</label>
@@ -58,6 +58,24 @@
       <div class="effect" data-effect="burn">
         <label><input type="checkbox" data-field="enabled"> Burn</label>
         <label class="option">Snelheid <input type="range" data-field="speed" min="1" max="20" step="1"><output></output> rijen/sec</label>
+      </div>
+    </details>
+    <details id="ambient" class="options-panel">
+      <summary>Effecten</summary>
+      <div class="effect" data-ambient="none">
+        <label><input type="radio" name="ambient" value="none"> None</label>
+      </div>
+      <div class="effect" data-ambient="snow">
+        <label><input type="radio" name="ambient" value="snow"> Falling snow</label>
+        <label class="option">Intensiteit <input type="range" data-field="intensity" min="1" max="10" step="1"><output></output></label>
+        <label class="option">Snelheid <input type="range" data-field="speed" min="1" max="10" step="1"><output></output> rijen/sec</label>
+        <label class="option">Helderheid <input type="range" data-field="brightness" min="1" max="10" step="1"><output></output></label>
+      </div>
+      <div class="effect" data-ambient="twinkle">
+        <label><input type="radio" name="ambient" value="twinkle"> Twinkle lights</label>
+        <label class="option">Intensiteit <input type="range" data-field="intensity" min="1" max="10" step="1"><output></output></label>
+        <label class="option">Snelheid <input type="range" data-field="speed" min="1" max="10" step="1"><output></output></label>
+        <label class="option">Helderheid <input type="range" data-field="brightness" min="1" max="10" step="1"><output></output></label>
       </div>
     </details>
     <details>

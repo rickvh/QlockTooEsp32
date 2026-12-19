@@ -8,9 +8,11 @@ using namespace qlocktoo;
 static constexpr const char* NVS_NAMESPACE = "qlocktoo";
 static constexpr const char* NVS_KEY = "config";
 static constexpr const char* NVS_KEY_EFFECTS = "effects";
+static constexpr const char* NVS_KEY_AMBIENT = "ambient";
     
 Config ConfigService::CONFIG;
 EffectsConfig ConfigService::EFFECTS;
+AmbientConfig ConfigService::AMBIENT;
 bool ConfigService::connectedToWifi;
 volatile bool ConfigService::configDirty = false;
 Ticker ConfigService::flashTicker;
@@ -24,6 +26,11 @@ void ConfigService::saveInternally() {
     String effectsJson;
     serializeJson(effects, effectsJson);
     preferences.putString(NVS_KEY_EFFECTS, effectsJson);
+    StaticJsonDocument<512> ambient;
+    ambientToJson(ambient.to<JsonObject>());
+    String ambientJson;
+    serializeJson(ambient, ambientJson);
+    preferences.putString(NVS_KEY_AMBIENT, ambientJson);
     preferences.end();
     ESP_LOGI(LOG_TAG, "Config saved to NVS");
 }
@@ -102,6 +109,46 @@ void ConfigService::effectsToJson(JsonObject json) {
     burn["speed"] = EFFECTS.burnSpeed;
 }
 
+static const char *const AMBIENT_MODE_NAMES[] = {"none", "snow", "twinkle"};
+
+void ConfigService::ambientFromJson(JsonObjectConst json) {
+    const char *mode = json["mode"] | "";
+    for (uint8_t i = 0; i < sizeof(AMBIENT_MODE_NAMES) / sizeof(AMBIENT_MODE_NAMES[0]); i++) {
+        if (strcmp(mode, AMBIENT_MODE_NAMES[i]) == 0) AMBIENT.mode = (AmbientMode) i;
+    }
+    JsonObjectConst snow = json["snow"];
+    JsonObjectConst twinkle = json["twinkle"];
+    AMBIENT.snowIntensity = constrain(snow["intensity"] | (int) AMBIENT.snowIntensity, 1, 10);
+    AMBIENT.snowSpeed = constrain(snow["speed"] | (int) AMBIENT.snowSpeed, 1, 10);
+    AMBIENT.snowBrightness = constrain(snow["brightness"] | (int) AMBIENT.snowBrightness, 1, 10);
+    AMBIENT.twinkleIntensity = constrain(twinkle["intensity"] | (int) AMBIENT.twinkleIntensity, 1, 10);
+    AMBIENT.twinkleSpeed = constrain(twinkle["speed"] | (int) AMBIENT.twinkleSpeed, 1, 10);
+    AMBIENT.twinkleBrightness = constrain(twinkle["brightness"] | (int) AMBIENT.twinkleBrightness, 1, 10);
+}
+
+void ConfigService::ambientToJson(JsonObject json) {
+    json["mode"] = AMBIENT_MODE_NAMES[(uint8_t) AMBIENT.mode];
+    JsonObject snow = json.createNestedObject("snow");
+    snow["intensity"] = AMBIENT.snowIntensity;
+    snow["speed"] = AMBIENT.snowSpeed;
+    snow["brightness"] = AMBIENT.snowBrightness;
+    JsonObject twinkle = json.createNestedObject("twinkle");
+    twinkle["intensity"] = AMBIENT.twinkleIntensity;
+    twinkle["speed"] = AMBIENT.twinkleSpeed;
+    twinkle["brightness"] = AMBIENT.twinkleBrightness;
+}
+
+static void loadAmbientFromNvs() {
+    Preferences preferences;
+    preferences.begin(NVS_NAMESPACE, true);
+    String ambientJson = preferences.getString(NVS_KEY_AMBIENT, "");
+    preferences.end();
+    StaticJsonDocument<512> ambient;
+    if (ambientJson.length() > 0 && deserializeJson(ambient, ambientJson) == DeserializationError::Ok) {
+        ConfigService::ambientFromJson(ambient.as<JsonObjectConst>());
+    }
+}
+
 static void loadEffectsFromNvs() {
     Preferences preferences;
     preferences.begin(NVS_NAMESPACE, true);
@@ -115,6 +162,7 @@ static void loadEffectsFromNvs() {
 
 void ConfigService::init() {
     loadEffectsFromNvs();
+    loadAmbientFromNvs();
     if (loadFromNvs(CONFIG)) {
         ESP_LOGI(LOG_TAG, "Config loaded from NVS");
     } else {

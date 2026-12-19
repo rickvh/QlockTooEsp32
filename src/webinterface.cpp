@@ -45,6 +45,7 @@ void Webinterface::begin() {
         colorHour[KEY_SATURATION] = config->colorHour.S;
         colorHour[KEY_VALUE] = config->colorHour.B;
         ConfigService::effectsToJson(jsonDoc.createNestedObject("effects"));
+        ConfigService::ambientToJson(jsonDoc.createNestedObject("ambient"));
 
         String response;
         serializeJsonPretty(jsonDoc, response);
@@ -97,6 +98,11 @@ void Webinterface::begin() {
             JsonObjectConst effects = jsonDoc["effects"];
             if (!effects.isNull()) {
                 ConfigService::effectsFromJson(effects);
+            }
+
+            JsonObjectConst ambient = jsonDoc["ambient"];
+            if (!ambient.isNull()) {
+                ConfigService::ambientFromJson(ambient);
             }
 
             // TODO: Only save when there's a difference with the already stored 

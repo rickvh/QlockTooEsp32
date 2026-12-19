@@ -35,6 +35,18 @@ struct EffectsConfig {
     uint8_t burnSpeed = 4;
 };
 
+enum class AmbientMode : uint8_t { NONE, SNOW, TWINKLE };
+
+struct AmbientConfig {
+    AmbientMode mode = AmbientMode::NONE;
+    uint8_t snowIntensity = 4;
+    uint8_t snowSpeed = 2;
+    uint8_t snowBrightness = 4;
+    uint8_t twinkleIntensity = 4;
+    uint8_t twinkleSpeed = 5;
+    uint8_t twinkleBrightness = 5;
+};
+
 typedef struct {
     char hostname[32];
     char ssid[32];
@@ -61,9 +73,12 @@ class ConfigService {
         // Holds the configuration of QlockToo. Configuration is loaded upon class initialisation.
         static Config CONFIG;
         static EffectsConfig EFFECTS;
+        static AmbientConfig AMBIENT;
         // Fields missing from the JSON keep their current value; values are clamped to their valid range.
         static void effectsFromJson(JsonObjectConst json);
         static void effectsToJson(JsonObject json);
+        static void ambientFromJson(JsonObjectConst json);
+        static void ambientToJson(JsonObject json);
         static bool connectedToWifi;
         // Set when the configuration changed; consumers clear it after applying the change.
         static volatile bool configDirty;

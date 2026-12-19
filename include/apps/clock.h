@@ -2,6 +2,7 @@
 
 #include <memory>
 #include <vector>
+#include "ambient.h"
 #include "app.h"
 #include "display.h"
 #include "configservice.h"
@@ -44,6 +45,8 @@ class Clock : public App {
     uint8_t timeBrightness();
     void setColor(Image &image, const std::vector<Coordinate> &coordinates, HsbColor color);
     std::unique_ptr<Transition> transition;
+    Image baseImage;
+    Ambient ambient;
     Image getImageFromTime(const tm &time);
     static volatile int requestedSimulation;
 

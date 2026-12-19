@@ -37,34 +37,57 @@ function colorPayload() {
 }
 
 const effectsPanel = document.getElementById("effects");
+const ambientPanel = document.getElementById("ambient");
+
+function readFields(group) {
+  return Object.fromEntries(
+    [...group.querySelectorAll("[data-field]")].map((input) => [
+      input.dataset.field,
+      input.type === "checkbox" ? input.checked : Number(input.value),
+    ])
+  );
+}
+
+function showFields(group, values) {
+  for (const input of group.querySelectorAll("[data-field]")) {
+    const value = values?.[input.dataset.field];
+    if (value === undefined) continue;
+    if (input.type === "checkbox") input.checked = value;
+    else input.value = value;
+    if (input.nextElementSibling) input.nextElementSibling.textContent = value;
+  }
+}
 
 function effectsPayload() {
-  const effects = {};
-  for (const effect of effectsPanel.querySelectorAll("[data-effect]")) {
-    effects[effect.dataset.effect] = {};
-    for (const input of effect.querySelectorAll("[data-field]")) {
-      effects[effect.dataset.effect][input.dataset.field] = input.type === "checkbox" ? input.checked : Number(input.value);
-    }
-  }
-  return effects;
+  return Object.fromEntries([...effectsPanel.querySelectorAll("[data-effect]")].map((group) => [group.dataset.effect, readFields(group)]));
 }
 
 function showEffects(effects) {
-  for (const effect of effectsPanel.querySelectorAll("[data-effect]")) {
-    for (const input of effect.querySelectorAll("[data-field]")) {
-      const value = effects?.[effect.dataset.effect]?.[input.dataset.field];
-      if (value === undefined) continue;
-      if (input.type === "checkbox") input.checked = value;
-      else input.value = value;
-      if (input.nextElementSibling) input.nextElementSibling.textContent = value;
-    }
-  }
+  for (const group of effectsPanel.querySelectorAll("[data-effect]")) showFields(group, effects?.[group.dataset.effect]);
 }
 
-effectsPanel.addEventListener("input", (event) => {
-  if (event.target.nextElementSibling?.tagName === "OUTPUT") event.target.nextElementSibling.textContent = event.target.value;
-});
+function ambientPayload() {
+  const ambient = { mode: ambientPanel.querySelector("[name=ambient]:checked")?.value };
+  for (const group of ambientPanel.querySelectorAll("[data-ambient]")) {
+    const fields = readFields(group);
+    if (Object.keys(fields).length) ambient[group.dataset.ambient] = fields;
+  }
+  return ambient;
+}
+
+function showAmbient(ambient) {
+  const selected = ambientPanel.querySelector(`[name=ambient][value="${ambient?.mode}"]`);
+  if (selected) selected.checked = true;
+  for (const group of ambientPanel.querySelectorAll("[data-ambient]")) showFields(group, ambient?.[group.dataset.ambient]);
+}
+
+for (const panel of [effectsPanel, ambientPanel]) {
+  panel.addEventListener("input", (event) => {
+    if (event.target.nextElementSibling?.tagName === "OUTPUT") event.target.nextElementSibling.textContent = event.target.value;
+  });
+}
 effectsPanel.addEventListener("change", () => saveClock({ effects: effectsPayload() }));
+ambientPanel.addEventListener("change", () => saveClock({ ambient: ambientPayload() }));
 
 // Only one request in flight; changes made meanwhile are merged and sent afterwards.
 async function saveClock(changes) {
@@ -87,6 +110,7 @@ async function loadClock() {
     pickers[key].color.hsv = { h: config[key].h * 360, s: config[key].s * 100, v: config[key].v * 100 };
   }
   showEffects(config.effects);
+  showAmbient(config.ambient);
 }
 
 const networkForm = document.querySelector("#settings form");

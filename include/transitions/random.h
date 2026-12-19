@@ -4,6 +4,6 @@
 
 namespace qlocktoo {
     inline float randomFraction() {
-        return (esp_random() % 1000) / 1000.0f;
+        return (esp_random() >> 8) / 16777216.0f;
     }
 }

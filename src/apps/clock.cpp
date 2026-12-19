@@ -7,6 +7,7 @@
 #include "time.h"
 
 #define NTP_TIMEOUT 1500
+#define AMBIENT_FRAME_MS 40
 
 using namespace qlocktoo;
 
@@ -37,9 +38,7 @@ void Clock::loop() {
 
     if (!clockInitialised || ConfigService::configDirty) {
         ConfigService::configDirty = false;
-        Image currentTimeImage = getImageFromTime(currentTime);
-        Display::drawImage(currentTimeImage);
-        Display::show();
+        baseImage = getImageFromTime(currentTime);
         clockInitialised = true;
     }
 
@@ -60,13 +59,18 @@ void Clock::loop() {
     if (previousTime.tm_min % 5 != 0 && currentTime.tm_min % 5 == 0) {
         ESP_LOGD(LOG_TAG, "Activate transition");
         auto previousTimeImage = getImageFromTime(previousTime);
-        auto currentTimeImage = getImageFromTime(currentTime);
-        transition = createRandomTransition(previousTimeImage, currentTimeImage);
-        if (!transition) {
-            Display::drawImage(currentTimeImage);
-        }
+        baseImage = getImageFromTime(currentTime);
+        transition = createRandomTransition(previousTimeImage, baseImage);
     }
     previousTime = currentTime; 
+
+    bool transitionStarting = transition && !transition->isDone();
+    bool animated = false;
+    if (!transitionStarting) {
+        Image frame = baseImage;
+        animated = ambient.apply(frame);
+        Display::drawImage(frame);
+    }
 
     // Display minutes 1-4 
     uint8_t minutesAfterFive = currentTime.tm_min % 5;
@@ -76,7 +80,7 @@ void Clock::loop() {
     Display::writeMinute4(minutesAfterFive > 3);
     Display::show();
     
-    delay(1000);
+    delay(animated ? AMBIENT_FRAME_MS : 1000);
 }
 
 Image Clock::getImageFromTime(const tm &time) {
