@@ -89,6 +89,18 @@ for (const panel of [effectsPanel, ambientPanel]) {
 effectsPanel.addEventListener("change", () => saveClock({ effects: effectsPayload() }));
 ambientPanel.addEventListener("change", () => saveClock({ ambient: ambientPayload() }));
 
+const optionsPanel = document.getElementById("options");
+
+function optionsPayload() {
+  return Object.fromEntries([...optionsPanel.querySelectorAll("[data-option]")].map((input) => [input.dataset.option, input.checked]));
+}
+
+function showOptions(options) {
+  for (const input of optionsPanel.querySelectorAll("[data-option]")) input.checked = options?.[input.dataset.option] ?? input.checked;
+}
+
+optionsPanel.addEventListener("change", () => saveClock({ options: optionsPayload() }));
+
 // Only one request in flight; changes made meanwhile are merged and sent afterwards.
 async function saveClock(changes) {
   pending = { ...pending, ...changes };
@@ -111,6 +123,7 @@ async function loadClock() {
   }
   showEffects(config.effects);
   showAmbient(config.ambient);
+  showOptions(config.options);
 }
 
 const networkForm = document.querySelector("#settings form");

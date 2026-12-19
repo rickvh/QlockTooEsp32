@@ -9,10 +9,12 @@ static constexpr const char* NVS_NAMESPACE = "qlocktoo";
 static constexpr const char* NVS_KEY = "config";
 static constexpr const char* NVS_KEY_EFFECTS = "effects";
 static constexpr const char* NVS_KEY_AMBIENT = "ambient";
+static constexpr const char* NVS_KEY_OPTIONS = "options";
     
 Config ConfigService::CONFIG;
 EffectsConfig ConfigService::EFFECTS;
 AmbientConfig ConfigService::AMBIENT;
+OptionsConfig ConfigService::OPTIONS;
 bool ConfigService::connectedToWifi;
 volatile bool ConfigService::configDirty = false;
 Ticker ConfigService::flashTicker;
@@ -31,6 +33,11 @@ void ConfigService::saveInternally() {
     String ambientJson;
     serializeJson(ambient, ambientJson);
     preferences.putString(NVS_KEY_AMBIENT, ambientJson);
+    StaticJsonDocument<256> options;
+    optionsToJson(options.to<JsonObject>());
+    String optionsJson;
+    serializeJson(options, optionsJson);
+    preferences.putString(NVS_KEY_OPTIONS, optionsJson);
     preferences.end();
     ESP_LOGI(LOG_TAG, "Config saved to NVS");
 }
@@ -138,6 +145,25 @@ void ConfigService::ambientToJson(JsonObject json) {
     twinkle["brightness"] = AMBIENT.twinkleBrightness;
 }
 
+void ConfigService::optionsFromJson(JsonObjectConst json) {
+    OPTIONS.newYearCountdown = json["newYearCountdown"] | OPTIONS.newYearCountdown;
+}
+
+void ConfigService::optionsToJson(JsonObject json) {
+    json["newYearCountdown"] = OPTIONS.newYearCountdown;
+}
+
+static void loadOptionsFromNvs() {
+    Preferences preferences;
+    preferences.begin(NVS_NAMESPACE, true);
+    String optionsJson = preferences.getString(NVS_KEY_OPTIONS, "");
+    preferences.end();
+    StaticJsonDocument<256> options;
+    if (optionsJson.length() > 0 && deserializeJson(options, optionsJson) == DeserializationError::Ok) {
+        ConfigService::optionsFromJson(options.as<JsonObjectConst>());
+    }
+}
+
 static void loadAmbientFromNvs() {
     Preferences preferences;
     preferences.begin(NVS_NAMESPACE, true);
@@ -163,6 +189,7 @@ static void loadEffectsFromNvs() {
 void ConfigService::init() {
     loadEffectsFromNvs();
     loadAmbientFromNvs();
+    loadOptionsFromNvs();
     if (loadFromNvs(CONFIG)) {
         ESP_LOGI(LOG_TAG, "Config loaded from NVS");
     } else {

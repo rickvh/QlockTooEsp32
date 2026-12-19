@@ -47,6 +47,10 @@ struct AmbientConfig {
     uint8_t twinkleBrightness = 5;
 };
 
+struct OptionsConfig {
+    bool newYearCountdown = false;
+};
+
 typedef struct {
     char hostname[32];
     char ssid[32];
@@ -74,11 +78,14 @@ class ConfigService {
         static Config CONFIG;
         static EffectsConfig EFFECTS;
         static AmbientConfig AMBIENT;
+        static OptionsConfig OPTIONS;
         // Fields missing from the JSON keep their current value; values are clamped to their valid range.
         static void effectsFromJson(JsonObjectConst json);
         static void effectsToJson(JsonObject json);
         static void ambientFromJson(JsonObjectConst json);
         static void ambientToJson(JsonObject json);
+        static void optionsFromJson(JsonObjectConst json);
+        static void optionsToJson(JsonObject json);
         static bool connectedToWifi;
         // Set when the configuration changed; consumers clear it after applying the change.
         static volatile bool configDirty;

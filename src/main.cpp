@@ -21,6 +21,8 @@
 #include "apps/ledtest.h"
 #include "apps/swirl.h"
 #include "apps/clock.h"
+#include "apps/countdown.h"
+#include "configservice.h"
 #include "apps/imageviewer.h"
 #include "tz.h"
 #include "image.h"
@@ -142,9 +144,32 @@ void setup() {
   xTaskCreatePinnedToCore(runAppTask, "App", 8192, NULL, 1, &currentAppTask, 0);
 }
 
+// Starts the countdown at 31 december 23:59 local time, whichever of the normal modes is running.
+void startNewYearCountdownIfDue() {
+  if (!ConfigService::OPTIONS.newYearCountdown) return;
+  switch (currentMode) {
+    case Mode::Clock:
+    case Mode::Swirl:
+    case Mode::Ledtest:
+    case Mode::Xmas:
+    case Mode::Snow:
+      break;
+    default:
+      return;
+  }
+
+  struct tm now;
+  if (!getLocalTime(&now, 0)) return;
+  if (now.tm_mon == 11 && now.tm_mday == 31 && now.tm_hour == 23 && now.tm_min == 59) {
+    Mode countdown = Mode::Countdown;
+    xQueueOverwrite(xChangeAppQueue, &countdown);
+  }
+}
+
 // Arduino loop. Most features are implemented as RTOS tasks and are therefore not handled inside this loop.
 void loop() {
   delay(300);
+  startNewYearCountdownIfDue();
 
   NetworkConfig networkConfig;
   if (xQueueReceive(xWifiConfigChangedQueue, &networkConfig, 0) == pdTRUE) {
@@ -216,6 +241,9 @@ void changeMode(qlocktoo::Mode mode) {
       break;
     case Mode::Swirl:
       currentApp = new Swirl();
+      break;
+    case Mode::Countdown:
+      currentApp = new Countdown();
       break;
     default:
       return;

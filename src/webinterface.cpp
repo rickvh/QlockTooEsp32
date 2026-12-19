@@ -46,6 +46,7 @@ void Webinterface::begin() {
         colorHour[KEY_VALUE] = config->colorHour.B;
         ConfigService::effectsToJson(jsonDoc.createNestedObject("effects"));
         ConfigService::ambientToJson(jsonDoc.createNestedObject("ambient"));
+        ConfigService::optionsToJson(jsonDoc.createNestedObject("options"));
 
         String response;
         serializeJsonPretty(jsonDoc, response);
@@ -103,6 +104,11 @@ void Webinterface::begin() {
             JsonObjectConst ambient = jsonDoc["ambient"];
             if (!ambient.isNull()) {
                 ConfigService::ambientFromJson(ambient);
+            }
+
+            JsonObjectConst options = jsonDoc["options"];
+            if (!options.isNull()) {
+                ConfigService::optionsFromJson(options);
             }
 
             // TODO: Only save when there's a difference with the already stored 
@@ -178,6 +184,8 @@ void Webinterface::begin() {
             newMode = Mode::Swirl;
         } else if (mode.equals("ledtest")) {
             newMode = Mode::Ledtest;
+        } else if (mode.equals("countdown")) {
+            newMode = Mode::Countdown;
         } else {
             request->send(400, "application/json", "{ \"status\": \"unknown mode\" }");
             return;
