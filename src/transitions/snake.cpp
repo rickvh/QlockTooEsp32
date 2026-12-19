@@ -224,10 +224,12 @@ void Snake::update() {
             if (now - stateStartMs >= FADE_TO_GREEN_MS) enterState(SnakeState::MOVING);
             break;
         case SnakeState::MOVING:
-            if (now - lastStepMs >= stepMs) {
+            if (headIndex + 1 >= path.size()) {
+                enterState(SnakeState::SETTLING);
+            } else if (now - lastStepMs >= stepMs) {
                 lastStepMs = now;
                 moveHead();
-                if (headIndex == path.size() - 1) enterState(SnakeState::SETTLING);
+                if (headIndex + 1 >= path.size()) enterState(SnakeState::SETTLING);
             }
             break;
         case SnakeState::SETTLING:
