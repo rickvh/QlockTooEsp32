@@ -2,9 +2,11 @@
 #include <string.h>
 #include <vector>
 #include "configservice.h"
+#include "imagestore.h"
 #include "transitions/burn.h"
 #include "transitions/fade.h"
 #include "transitions/gravity.h"
+#include "transitions/imageshow.h"
 #include "transitions/matrix.h"
 #include "transitions/sweep.h"
 #include "transitions/typewriter.h"
@@ -13,6 +15,21 @@
 using namespace qlocktoo;
 
 namespace {
+    int nextImage = 0;
+
+    // Cycles through the selected images, one per transition; skips images that cannot be loaded.
+    std::unique_ptr<Transition> createImageShow(Image &from, Image &to) {
+        const EffectsConfig &config = ConfigService::EFFECTS;
+        for (int attempt = 0; attempt < config.imageCount; attempt++) {
+            int index = nextImage++ % config.imageCount;
+            Image image;
+            if (ImageStore::load(config.imageIds[index], image)) {
+                return std::unique_ptr<Transition>(new ImageShow(from, to, image, config.imageSeconds));
+            }
+        }
+        return nullptr;
+    }
+
     struct Effect {
         const char *id;
         bool (*enabled)();
@@ -44,6 +61,9 @@ namespace {
         {"burn",
          [] { return ConfigService::EFFECTS.burnEnabled; },
          [](Image &f, Image &t) -> std::unique_ptr<Transition> { return std::unique_ptr<Transition>(new Burn(f, t, ConfigService::EFFECTS.burnSpeed)); }},
+        {"image",
+         [] { return ConfigService::EFFECTS.imageEnabled && ConfigService::EFFECTS.imageCount > 0; },
+         createImageShow},
     };
     const int effectCount = sizeof(effects) / sizeof(effects[0]);
 

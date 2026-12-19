@@ -49,7 +49,7 @@ void Webinterface::begin() {
         ESP_LOGI(LOG_TAG, "Current clock config requested");
         auto config = &ConfigService::CONFIG.clockConfig;
         
-        StaticJsonDocument<1024> jsonDoc;
+        DynamicJsonDocument jsonDoc(3072);
         auto colorItIs = jsonDoc.createNestedObject("colorItIs");
         auto colorWords = jsonDoc.createNestedObject("colorWords");
         auto colorHour = jsonDoc.createNestedObject("colorHour");
@@ -101,8 +101,10 @@ void Webinterface::begin() {
 
     // Partial updates: keys missing from the body leave the stored value untouched.
     server.on("/api/clock", HTTP_POST, [](AsyncWebServerRequest *request) {}, nullptr, [&](AsyncWebServerRequest *request, uint8_t *data, size_t len, size_t index, size_t total) {
-        StaticJsonDocument<2048> jsonDoc;
-        if (DeserializationError::Ok == deserializeJson(jsonDoc, data, len)) {
+        const char *body = collectBody(request, data, len, index, total);
+        if (!body) return;
+        DynamicJsonDocument jsonDoc(3072);
+        if (DeserializationError::Ok == deserializeJson(jsonDoc, body)) {
             ESP_LOGI(LOG_TAG, "Updating clock config");
             auto config = &ConfigService::CONFIG.clockConfig;
             auto readColor = [&](const char *key, HsbColor &target) {
@@ -198,6 +200,10 @@ void Webinterface::begin() {
 
     server.on("/api/images", HTTP_DELETE, [](AsyncWebServerRequest *request) {
         String id = request->hasParam("id") ? request->getParam("id")->value() : "";
+        if (ConfigService::EFFECTS.usesImage(id.c_str())) {
+            request->send(409, "application/json", "{ \"status\": \"image in use by transition\" }");
+            return;
+        }
         if (!ImageStore::remove(id)) {
             request->send(404, "application/json", "{ \"status\": \"image does not exist\" }");
             return;

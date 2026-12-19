@@ -60,6 +60,11 @@
         <label><input type="checkbox" data-field="enabled"> Burn</label>
         <label class="option">Snelheid <input type="range" data-field="speed" min="1" max="20" step="1"><output></output> rijen/sec</label>
       </div>
+      <div class="effect" data-effect="image">
+        <label><input type="checkbox" data-field="enabled"> Plaatje</label>
+        <label class="option">Duur <input type="range" data-field="duration" min="10" max="60" step="1"><output></output> s</label>
+        <div id="image-choices" class="option"></div>
+      </div>
     </details>
     <details id="ambient" class="options-panel">
       <summary>Effecten</summary>
@@ -136,6 +141,7 @@
       <button data-simulate="typewriter">Typewriter</button>
       <button data-simulate="ripple">Ripple</button>
       <button data-simulate="burn">Burn</button>
+      <button data-simulate="image">Image</button>
     </div>
   </section>
 </main>

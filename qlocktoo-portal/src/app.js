@@ -58,12 +58,31 @@ function showFields(group, values) {
   }
 }
 
+const imageChoices = document.getElementById("image-choices");
+
 function effectsPayload() {
-  return Object.fromEntries([...effectsPanel.querySelectorAll("[data-effect]")].map((group) => [group.dataset.effect, readFields(group)]));
+  const effects = Object.fromEntries([...effectsPanel.querySelectorAll("[data-effect]")].map((group) => [group.dataset.effect, readFields(group)]));
+  effects.image.ids = [...imageChoices.querySelectorAll("input:checked")].map((input) => input.value);
+  return effects;
+}
+
+async function showImageChoices(selectedIds = []) {
+  const images = await api("images");
+  imageChoices.replaceChildren();
+  for (const { id, image } of images) {
+    const label = document.createElement("label");
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.value = id;
+    input.checked = selectedIds.includes(id);
+    label.append(input, ` ${image.name || id}`);
+    imageChoices.append(label);
+  }
 }
 
 function showEffects(effects) {
   for (const group of effectsPanel.querySelectorAll("[data-effect]")) showFields(group, effects?.[group.dataset.effect]);
+  showImageChoices(effects?.image?.ids).catch(console.error);
 }
 
 function ambientPayload() {
@@ -214,12 +233,14 @@ function addButton(parent, label, onClick) {
   button.textContent = label;
   button.addEventListener("click", onClick);
   parent.append(button);
+  return button;
 }
 
 async function showGallery() {
   editor.hidden = true;
   galleryView.hidden = false;
-  const images = await api("images");
+  const [images, config] = await Promise.all([api("images"), api("clock")]);
+  const idsInUse = config.effects?.image?.ids ?? [];
   gallery.replaceChildren();
   for (const { id, image } of images) {
     const card = document.createElement("div");
@@ -233,11 +254,16 @@ async function showGallery() {
     title.textContent = image.name || id;
     const actions = document.createElement("div");
     addButton(actions, "Wijzig", () => openEditor(id, image));
-    addButton(actions, "Wis", async () => {
+    const remove = addButton(actions, "Wis", async () => {
       if (!confirm(`'${image.name || id}' verwijderen?`)) return;
-      await api(`images?id=${id}`, "DELETE").catch(console.error);
+      const result = await api(`images?id=${id}`, "DELETE").catch(console.error);
+      if (result?.status !== "success") alert("Verwijderen mislukt");
       showGallery().catch(console.error);
     });
+    if (idsInUse.includes(id)) {
+      remove.disabled = true;
+      remove.title = "In gebruik bij de overgang Plaatje";
+    }
     card.append(canvas, title, actions);
     gallery.append(card);
   }

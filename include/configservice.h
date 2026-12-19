@@ -33,6 +33,13 @@ struct EffectsConfig {
     uint8_t rippleSpeed = 6;
     bool burnEnabled = false;
     uint8_t burnSpeed = 4;
+    static constexpr uint8_t MAX_IMAGE_IDS = 32;
+    static constexpr uint8_t IMAGE_ID_SIZE = 17;
+    bool imageEnabled = false;
+    uint8_t imageSeconds = 30;
+    uint8_t imageCount = 0;
+    char imageIds[MAX_IMAGE_IDS][IMAGE_ID_SIZE] = {};
+    bool usesImage(const char *id) const;
 };
 
 enum class AmbientMode : uint8_t { NONE, SNOW, TWINKLE };

@@ -10,6 +10,7 @@ static constexpr const char* NVS_KEY = "config";
 static constexpr const char* NVS_KEY_EFFECTS = "effects";
 static constexpr const char* NVS_KEY_AMBIENT = "ambient";
 static constexpr const char* NVS_KEY_OPTIONS = "options";
+static constexpr size_t EFFECTS_JSON_SIZE = 3072;
     
 Config ConfigService::CONFIG;
 EffectsConfig ConfigService::EFFECTS;
@@ -23,7 +24,7 @@ void ConfigService::saveInternally() {
     Preferences preferences;
     preferences.begin(NVS_NAMESPACE, false);
     preferences.putBytes(NVS_KEY, &CONFIG, sizeof(Config));
-    StaticJsonDocument<1024> effects;
+    DynamicJsonDocument effects(EFFECTS_JSON_SIZE);
     effectsToJson(effects.to<JsonObject>());
     String effectsJson;
     serializeJson(effects, effectsJson);
@@ -58,6 +59,13 @@ static bool loadFromNvs(Config& config) {
 }
 
 
+bool EffectsConfig::usesImage(const char *id) const {
+    for (uint8_t i = 0; i < imageCount; i++) {
+        if (strcmp(imageIds[i], id) == 0) return true;
+    }
+    return false;
+}
+
 void ConfigService::effectsFromJson(JsonObjectConst json) {
     JsonObjectConst fade = json["fade"];
     JsonObjectConst snake = json["snake"];
@@ -67,6 +75,7 @@ void ConfigService::effectsFromJson(JsonObjectConst json) {
     JsonObjectConst typewriter = json["typewriter"];
     JsonObjectConst ripple = json["ripple"];
     JsonObjectConst burn = json["burn"];
+    JsonObjectConst image = json["image"];
     EFFECTS.fadeEnabled = fade["enabled"] | EFFECTS.fadeEnabled;
     EFFECTS.fadeDurationSeconds = constrain(fade["duration"] | EFFECTS.fadeDurationSeconds, 0.5f, 10.0f);
     EFFECTS.snakeEnabled = snake["enabled"] | EFFECTS.snakeEnabled;
@@ -85,6 +94,17 @@ void ConfigService::effectsFromJson(JsonObjectConst json) {
     EFFECTS.rippleSpeed = constrain(ripple["speed"] | (int) EFFECTS.rippleSpeed, 1, 20);
     EFFECTS.burnEnabled = burn["enabled"] | EFFECTS.burnEnabled;
     EFFECTS.burnSpeed = constrain(burn["speed"] | (int) EFFECTS.burnSpeed, 1, 20);
+    EFFECTS.imageEnabled = image["enabled"] | EFFECTS.imageEnabled;
+    EFFECTS.imageSeconds = constrain(image["duration"] | (int) EFFECTS.imageSeconds, 10, 60);
+    JsonArrayConst ids = image["ids"];
+    if (!ids.isNull()) {
+        uint8_t count = 0;
+        for (const char *id : ids) {
+            if (!id || count >= EffectsConfig::MAX_IMAGE_IDS || strlen(id) >= EffectsConfig::IMAGE_ID_SIZE) continue;
+            strcpy(EFFECTS.imageIds[count++], id);
+        }
+        EFFECTS.imageCount = count;
+    }
 }
 
 void ConfigService::effectsToJson(JsonObject json) {
@@ -114,6 +134,11 @@ void ConfigService::effectsToJson(JsonObject json) {
     JsonObject burn = json.createNestedObject("burn");
     burn["enabled"] = EFFECTS.burnEnabled;
     burn["speed"] = EFFECTS.burnSpeed;
+    JsonObject image = json.createNestedObject("image");
+    image["enabled"] = EFFECTS.imageEnabled;
+    image["duration"] = EFFECTS.imageSeconds;
+    JsonArray ids = image.createNestedArray("ids");
+    for (uint8_t i = 0; i < EFFECTS.imageCount; i++) ids.add(String(EFFECTS.imageIds[i]));
 }
 
 static const char *const AMBIENT_MODE_NAMES[] = {"none", "snow", "twinkle"};
@@ -180,7 +205,7 @@ static void loadEffectsFromNvs() {
     preferences.begin(NVS_NAMESPACE, true);
     String effectsJson = preferences.getString(NVS_KEY_EFFECTS, "");
     preferences.end();
-    StaticJsonDocument<1024> effects;
+    DynamicJsonDocument effects(EFFECTS_JSON_SIZE);
     if (effectsJson.length() > 0 && deserializeJson(effects, effectsJson) == DeserializationError::Ok) {
         ConfigService::effectsFromJson(effects.as<JsonObjectConst>());
     }
@@ -208,6 +233,6 @@ void ConfigService::printConfig() {
     ESP_LOGI(LOG_TAG, "AP password: %s", (char*) CONFIG.networkConfig.password);
     ESP_LOGI(LOG_TAG, "Clock color ItIs (H, S, B): %f, %f, %f", CONFIG.clockConfig.colorItIs.H, CONFIG.clockConfig.colorItIs.S, CONFIG.clockConfig.colorItIs.B);
     ESP_LOGI(LOG_TAG, "Clock color Words (H, S, B): %f, %f, %f", CONFIG.clockConfig.colorWords.H, CONFIG.clockConfig.colorWords.S, CONFIG.clockConfig.colorWords.B);
-    ESP_LOGI(LOG_TAG, "Effects enabled: fade %d, snake %d, gravity %d, matrix %d, wipe %d, typewriter %d, ripple %d, burn %d", EFFECTS.fadeEnabled, EFFECTS.snakeEnabled, EFFECTS.gravityEnabled, EFFECTS.matrixEnabled, EFFECTS.wipeEnabled, EFFECTS.typewriterEnabled, EFFECTS.rippleEnabled, EFFECTS.burnEnabled);
+    ESP_LOGI(LOG_TAG, "Effects enabled: fade %d, snake %d, gravity %d, matrix %d, wipe %d, typewriter %d, ripple %d, burn %d, image %d", EFFECTS.fadeEnabled, EFFECTS.snakeEnabled, EFFECTS.gravityEnabled, EFFECTS.matrixEnabled, EFFECTS.wipeEnabled, EFFECTS.typewriterEnabled, EFFECTS.rippleEnabled, EFFECTS.burnEnabled, EFFECTS.imageEnabled);
     ESP_LOGI(LOG_TAG, "Clock color Hour (H, S, B): %f, %f, %f", CONFIG.clockConfig.colorHour.H, CONFIG.clockConfig.colorHour.S, CONFIG.clockConfig.colorHour.B);
 }
